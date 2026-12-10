@@ -1,0 +1,63 @@
+# ---------------------------------------------------------------------------
+# Valkey Lab — sobe tudo com:  docker compose up -d --build
+#
+# Portas (todas fora do padrão para não conflitar com outros containers):
+#   Valkey   26379  (padrão seria 6379)
+#   Backend  28080  (padrão seria 8080)  → Swagger: http://localhost:28080/q/swagger-ui
+#   Frontend 24200  (padrão seria 4200)  → http://localhost:24200
+#
+# As portas são publicadas apenas em 127.0.0.1 (só esta máquina acessa).
+# ---------------------------------------------------------------------------
+name: valkey-lab
+
+services:
+  valkey:
+    image: valkey/valkey:9.2-alpine
+    container_name: valkey-lab-valkey
+    command: ["valkey-server", "/usr/local/etc/valkey/valkey.conf"]
+    ports:
+      - "127.0.0.1:26379:26379"
+    volumes:
+      - ./valkey/valkey.conf:/usr/local/etc/valkey/valkey.conf:ro
+      - valkey-dados:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "-p", "26379", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    image: valkey-lab-backend:latest
+    container_name: valkey-lab-backend
+    environment:
+      VALKEY_URL: redis://valkey:26379
+      TZ: America/Cuiaba
+    ports:
+      - "127.0.0.1:28080:28080"
+    depends_on:
+      valkey:
+        condition: service_healthy
+    healthcheck:
+      # A imagem JRE não tem curl/wget: usamos o /dev/tcp do bash para chamar o health check
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/28080 && printf 'GET /q/health/ready HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q '\"UP\"' <&3"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    image: valkey-lab-frontend:latest
+    container_name: valkey-lab-frontend
+    ports:
+      - "127.0.0.1:24200:24200"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  valkey-dados:
