@@ -1,0 +1,198 @@
+.inscricao .campo {
+  flex: 1 1 160px;
+}
+
+[aria-live] p {
+  margin-top: 10px;
+}
+
+.cursos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+}
+
+.curso {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  padding: 10px 12px;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+
+  .chave {
+    font-size: 0.72rem;
+  }
+}
+
+.curso--selecionado {
+  border-color: var(--cor-tipo);
+  background: color-mix(in srgb, var(--cor-tipo) 5%, white);
+}
+
+.curso__topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.curso__letra {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--cor-tipo);
+  color: #fff;
+  font-family: var(--fonte-mono);
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+
+.membros {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 1px 2px 1px 9px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--cor-tipo) 11%, white);
+    font-size: 0.84rem;
+  }
+
+  .botao-icone {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+  }
+}
+
+.membros--resultado li {
+  padding-right: 9px;
+  background: var(--cor-tipo);
+  color: #fff;
+  font-weight: 600;
+}
+
+.tipos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.tipo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--linha-forte);
+  border-radius: var(--raio);
+  cursor: pointer;
+  font-size: 0.9rem;
+
+  input {
+    accent-color: var(--cor-tipo);
+  }
+
+  code {
+    font-size: 0.76rem;
+    color: var(--tinta-3);
+  }
+}
+
+.tipo--ativo {
+  border-color: var(--cor-tipo);
+  background: color-mix(in srgb, var(--cor-tipo) 8%, white);
+
+  code {
+    color: var(--cor-tipo);
+  }
+}
+
+.venn {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+
+  svg {
+    width: 100%;
+    max-width: 420px;
+    justify-self: center;
+  }
+}
+
+.regiao {
+  fill: var(--superficie-2);
+  transition: fill 0.2s;
+}
+
+.contorno {
+  fill: none;
+  stroke: var(--tinta-2);
+  stroke-width: 1.5;
+}
+
+.rotulo {
+  font-family: var(--fonte-mono);
+  font-size: 15px;
+  font-weight: 700;
+  fill: var(--tinta);
+}
+
+.venn[data-tipo-op='INTERSECAO'] .regiao--ambos,
+.venn[data-tipo-op='UNIAO'] .regiao,
+.venn[data-tipo-op='DIFERENCA'] .regiao--so-a {
+  fill: color-mix(in srgb, var(--cor-tipo) 45%, white);
+}
+
+.venn__listas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin: 0;
+
+  > div {
+    padding: 8px 10px;
+    border-radius: var(--raio);
+    background: var(--superficie-2);
+  }
+
+  dt {
+    font-size: 0.76rem;
+    font-weight: 650;
+    color: var(--tinta-2);
+  }
+
+  dd {
+    margin: 2px 0 0;
+    font-size: 0.88rem;
+  }
+}
+
+.venn[data-tipo-op='INTERSECAO'] .venn__ambos,
+.venn[data-tipo-op='UNIAO'] .venn__listas > div,
+.venn[data-tipo-op='DIFERENCA'] .venn__so-a {
+  background: color-mix(in srgb, var(--cor-tipo) 14%, white);
+}
+
+.resultado {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--linha);
+
+  .mono {
+    font-size: 0.85rem;
+  }
+}

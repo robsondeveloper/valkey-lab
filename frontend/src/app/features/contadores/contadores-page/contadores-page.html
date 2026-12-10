@@ -1,0 +1,184 @@
+<app-pagina-cabecalho tipo="string" padrao="lab:contador:* · lab:ratelimit:*" titulo="Contadores e rate limit">
+  <p>
+    Uma string que contém um número inteiro vira um contador atômico: <code>INCR</code> lê, soma e
+    grava numa única operação. Mil clientes incrementando ao mesmo tempo nunca perdem uma contagem.
+  </p>
+</app-pagina-cabecalho>
+
+<div class="grade-pagina">
+  <div class="lab">
+    <div class="callout">
+      <strong>Experimente</strong>
+      <ol>
+        <li>Crie um contador e clique em +1 várias vezes; veja <code>INCR</code> no terminal.</li>
+        <li>No rate limit, dispare uma rajada de 10 com limite 5: as 5 últimas voltam 429.</li>
+        <li>Espere a janela zerar e envie de novo.</li>
+      </ol>
+    </div>
+
+    <section class="painel" aria-labelledby="titulo-contadores">
+      <div class="painel__topo">
+        <h2 class="painel__titulo" id="titulo-contadores">Contadores</h2>
+        <button type="button" class="botao botao--mini" (click)="carregarContadores()">Atualizar</button>
+      </div>
+
+      @if (contadores().length) {
+        <ul class="contadores">
+          @for (c of contadores(); track c.nome) {
+            <li class="contador">
+              <span class="chave">{{ c.chave }}</span>
+              <span class="contador__valor" aria-live="polite">{{ c.valor }}</span>
+              <span class="contador__nome">{{ c.nome }}</span>
+              <div class="acoes">
+                <button type="button" class="botao botao--mini" (click)="alterar(c.nome, -1)" [attr.aria-label]="'Decrementar ' + c.nome">−1</button>
+                <button type="button" class="botao botao--mini botao--tipo" (click)="alterar(c.nome, 1)" [attr.aria-label]="'Incrementar ' + c.nome">+1</button>
+                <button type="button" class="botao botao--mini" (click)="alterar(c.nome, 10)" [attr.aria-label]="'Somar 10 a ' + c.nome">+10</button>
+                <button type="button" class="botao botao--mini botao--perigo" (click)="zerar(c.nome)" [attr.aria-label]="'Apagar ' + c.nome">DEL</button>
+              </div>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="vazio">Nenhum contador ainda. Crie um abaixo ou use "Popular dados de exemplo" no Início.</p>
+      }
+
+      <form class="formulario novo" (submit)="criar($event)" novalidate>
+        <label class="campo campo--largo">
+          <span>Nome do contador</span>
+          <input type="text" placeholder="visitas" [formField]="novoForm.nome" [attr.aria-invalid]="novoForm.nome().touched() && novoForm.nome().invalid()" />
+        </label>
+        <label class="campo campo--curto">
+          <span>Passo</span>
+          <input type="number" [formField]="novoForm.passo" />
+        </label>
+        <button type="submit" class="botao botao--primario">INCRBY</button>
+      </form>
+      @if (novoForm.nome().touched()) {
+        @for (problema of novoForm.nome().errors(); track problema.kind) {
+          <p class="erro-campo">{{ problema.message }}</p>
+        }
+      }
+      @for (problema of novoForm.passo().errors(); track problema.kind) {
+        <p class="erro-campo">{{ problema.message }}</p>
+      }
+      @if (erroContadores(); as mensagem) {
+        <p class="erro-msg" role="alert">{{ mensagem }}</p>
+      }
+    </section>
+
+    <section class="painel" aria-labelledby="titulo-rate">
+      <div class="painel__topo">
+        <h2 class="painel__titulo" id="titulo-rate">Rate limit por janela fixa</h2>
+        <span class="painel__nota">INCR conta, EXPIRE … NX abre a janela</span>
+      </div>
+
+      <div class="formulario">
+        <label class="campo">
+          <span>Usuário</span>
+          <input type="text" [formField]="regraForm.usuario" />
+        </label>
+        <label class="campo campo--curto">
+          <span>Limite</span>
+          <input type="number" [formField]="regraForm.limite" />
+        </label>
+        <label class="campo campo--curto">
+          <span>Janela (s)</span>
+          <input type="number" [formField]="regraForm.janelaSegundos" />
+        </label>
+        <div class="acoes">
+          <button type="button" class="botao botao--primario" (click)="enviar(1)" [disabled]="enviando() || regraForm().invalid()">
+            Enviar 1 requisição
+          </button>
+          <button type="button" class="botao" (click)="enviar(10)" [disabled]="enviando() || regraForm().invalid()">
+            Rajada de 10
+          </button>
+        </div>
+      </div>
+      @for (campo of [regraForm.usuario, regraForm.limite, regraForm.janelaSegundos]; track $index) {
+        @for (problema of campo().errors(); track problema.kind) {
+          <p class="erro-campo">{{ problema.message }}</p>
+        }
+      }
+
+      @if (ultima(); as u) {
+        <div class="janela" [attr.data-permitido]="u.dados.permitido" aria-live="polite">
+          <div class="janela__status">
+            <span class="janela__codigo">{{ u.status }}</span>
+            <span>{{ u.dados.permitido ? 'permitida' : 'Too Many Requests' }}</span>
+          </div>
+          <dl class="metricas">
+            <div><dt>Contagem</dt><dd>{{ u.dados.contagem }} / {{ u.dados.limite }}</dd></div>
+            <div><dt>Restantes</dt><dd>{{ u.dados.restantes }}</dd></div>
+            <div><dt>Janela fecha em</dt><dd>{{ formatarTtl(ttlJanela() ?? -2) }}</dd></div>
+            <div><dt>Chave</dt><dd class="chave">{{ u.dados.chave }}</dd></div>
+          </dl>
+        </div>
+      }
+
+      @if (tentativas().length) {
+        <div class="painel__topo fita-topo">
+          <span class="painel__nota">
+            Últimas {{ tentativas().length }} requisições (mais recente à esquerda) · {{ bloqueios() }} bloqueadas
+          </span>
+          <button type="button" class="botao botao--mini botao--fantasma" (click)="limparTentativas()">Limpar</button>
+        </div>
+        <ol class="fita">
+          @for (t of tentativas(); track t.id) {
+            <li [attr.data-status]="t.status" [attr.title]="'contagem ' + t.dados.contagem">
+              <span>{{ t.status }}</span>
+              <small>#{{ t.dados.contagem }}</small>
+            </li>
+          }
+        </ol>
+      }
+
+      @if (erroRate(); as mensagem) {
+        <p class="erro-msg" role="alert">{{ mensagem }}</p>
+      }
+    </section>
+  </div>
+
+  <aside class="conceito" aria-labelledby="conceito-contadores">
+    <h2 id="conceito-contadores">Conceito</h2>
+
+    <h3>Contador = string com inteiro</h3>
+    <p>
+      Não existe um "tipo número": o valor é uma string que o Valkey sabe interpretar como inteiro
+      de 64 bits. <code>INCR</code> numa chave inexistente começa do 0; numa string como
+      <code>"abc"</code> devolve erro.
+    </p>
+
+    <h3>Por que não ler, somar e gravar?</h3>
+    <p>
+      Com <code>GET</code> + <code>SET</code>, dois clientes podem ler 41 ao mesmo tempo e ambos
+      gravar 42 — uma visita some. <code>INCR</code> faz tudo no servidor, que executa um comando
+      por vez: não há corrida.
+    </p>
+
+    <h3>Rate limit de janela fixa</h3>
+    <ol>
+      <li><code>INCR lab:ratelimit:ana</code> → contagem desta janela.</li>
+      <li><code>EXPIRE lab:ratelimit:ana 10 NX</code> → a primeira requisição abre a janela de 10 s.</li>
+      <li>Se a contagem passou do limite, responde <strong>429</strong>.</li>
+      <li>Quando a chave expira, a contagem recomeça do zero.</li>
+    </ol>
+
+    <h3>Onde se usa</h3>
+    <ul>
+      <li>Visualizações, curtidas, downloads, estoque.</li>
+      <li>Limite de tentativas de login e de chamadas a uma API.</li>
+      <li>Geração de IDs sequenciais.</li>
+    </ul>
+
+    <app-tabela-comandos [comandos]="comandos" />
+
+    <div class="callout callout--cuidado">
+      <strong>Cuidado</strong>
+      Com <code>INCR</code> seguido de um <code>EXPIRE</code> comum, se o processo morrer entre os
+      dois a chave fica sem expiração e o usuário é bloqueado para sempre. O <code>NX</code> torna o
+      <code>EXPIRE</code> seguro para repetir a cada requisição. A janela fixa também permite picos
+      na virada (5 no fim de uma janela + 5 no início da outra); janelas deslizantes resolvem isso
+      com sorted sets.
+    </div>
+  </aside>
+</div>

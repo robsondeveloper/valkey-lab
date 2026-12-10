@@ -1,0 +1,171 @@
+<app-pagina-cabecalho tipo="list" padrao="lab:fila:pendentes · lab:fila:concluidas" titulo="Fila com listas">
+  <p>
+    Uma lista é uma sequência ordenada de strings com duas pontas, <strong>LEFT</strong> e
+    <strong>RIGHT</strong>. Inserir ou remover nas pontas custa O(1), não importa o tamanho. Com isso,
+    uma lista vira fila, pilha ou log com tamanho máximo.
+  </p>
+</app-pagina-cabecalho>
+
+<div class="grade-pagina">
+  <div class="lab">
+    <div class="callout">
+      <strong>Experimente</strong>
+      <ol>
+        <li>Enfileire algumas tarefas: elas entram pela esquerda (<code>LPUSH</code>).</li>
+        <li>Marque uma como urgente: ela entra pela direita (<code>RPUSH</code>) e fura a fila.</li>
+        <li>Ligue o worker e veja cada <code>LMOVE</code> mover a tarefa para as concluídas.</li>
+      </ol>
+    </div>
+
+    <section class="painel" aria-labelledby="titulo-enfileirar">
+      <div class="painel__topo">
+        <h2 class="painel__titulo" id="titulo-enfileirar">Nova tarefa</h2>
+        <button type="button" class="botao botao--mini" (click)="enfileirarExemplos()" [disabled]="ocupado()">
+          Enfileirar 3 exemplos
+        </button>
+      </div>
+      <form class="formulario" (submit)="enfileirar($event)" novalidate>
+        <label class="campo campo--largo">
+          <span>Descrição</span>
+          <input type="text" placeholder="Processar pagamento #42" [formField]="novaForm.descricao" [attr.aria-invalid]="novaForm.descricao().touched() && novaForm.descricao().invalid()" />
+        </label>
+        <label class="campo-check">
+          <input type="checkbox" [formField]="novaForm.urgente" />
+          Urgente (RPUSH)
+        </label>
+        <button type="submit" class="botao botao--primario">
+          {{ nova().urgente ? 'RPUSH' : 'LPUSH' }}
+        </button>
+      </form>
+      @if (novaForm.descricao().touched()) {
+        @for (problema of novaForm.descricao().errors(); track problema.kind) {
+          <p class="erro-campo">{{ problema.message }}</p>
+        }
+      }
+    </section>
+
+    <section class="painel" aria-labelledby="titulo-fila">
+      <div class="painel__topo">
+        <h2 class="painel__titulo" id="titulo-fila">
+          lab:fila:pendentes <span class="fraco mono">LLEN = {{ fila()?.totalPendentes ?? 0 }}</span>
+        </h2>
+        <div class="acoes">
+          <button type="button" class="botao botao--tipo" (click)="processar()" [disabled]="workerLigado()">
+            Processar próxima (LMOVE)
+          </button>
+          <button type="button" class="botao" (click)="alternarWorker()" [attr.aria-pressed]="workerLigado()">
+            {{ workerLigado() ? 'Parar worker' : 'Ligar worker (a cada 2 s)' }}
+          </button>
+        </div>
+      </div>
+
+      <div class="trilho" role="group" aria-label="Lista de pendentes, da esquerda para a direita">
+        <div class="ponta ponta--esquerda" aria-hidden="true">
+          <strong>LEFT</strong>
+          <span>LPUSH entra</span>
+        </div>
+        <ol class="celulas" #celulas tabindex="0" aria-label="Tarefas pendentes">
+          @for (t of fila()?.pendentes ?? []; track t.id; let i = $index; let ultimo = $last) {
+            <li class="celula" [class.celula--proxima]="ultimo" [class.celula--urgente]="t.urgente">
+              <span class="celula__indice mono">{{ i }} · {{ i - indiceProxima() - 1 }}</span>
+              <span class="celula__texto">{{ t.descricao }}</span>
+              <span class="celula__rodape">
+                @if (ultimo) {
+                  <strong>próxima</strong>
+                } @else if (t.urgente) {
+                  urgente
+                } @else {
+                  {{ t.criadaEm | date: 'HH:mm:ss' }}
+                }
+              </span>
+            </li>
+          } @empty {
+            <li class="celulas__vazia">(empty list) — nada a processar</li>
+          }
+        </ol>
+        <div class="ponta ponta--direita" aria-hidden="true">
+          <strong>RIGHT</strong>
+          <span>LMOVE sai · RPUSH entra</span>
+        </div>
+      </div>
+      <p class="painel__nota">Índices: positivo a partir da esquerda · negativo a partir da direita (-1 é a última).</p>
+
+      <div aria-live="polite">
+        @if (processada(); as p) {
+          @if (p.tarefa) {
+            <p class="ok-msg">Processada: <strong>{{ p.tarefa.descricao }}</strong> — movida para concluídas.</p>
+          } @else {
+            <p class="aviso-msg">A fila estava vazia: <code>LMOVE</code> devolveu nil.</p>
+          }
+        }
+      </div>
+      @if (erro(); as mensagem) {
+        <p class="erro-msg" role="alert">{{ mensagem }}</p>
+      }
+    </section>
+
+    <section class="painel" aria-labelledby="titulo-concluidas">
+      <div class="painel__topo">
+        <h2 class="painel__titulo" id="titulo-concluidas">
+          lab:fila:concluidas <span class="fraco mono">LTRIM 0 9</span>
+        </h2>
+        <button type="button" class="botao botao--mini botao--perigo" (click)="esvaziar()">Esvaziar as duas listas</button>
+      </div>
+      @if (fila()?.concluidas?.length) {
+        <ol class="concluidas">
+          @for (t of fila()!.concluidas; track t.id; let i = $index) {
+            <li>
+              <span class="mono fraco">{{ i }}</span>
+              <span>{{ t.descricao }}</span>
+              @if (t.urgente) {
+                <span class="badge badge--tipo">urgente</span>
+              }
+            </li>
+          }
+        </ol>
+      } @else {
+        <p class="vazio">Nenhuma tarefa concluída. Só as 10 mais recentes ficam guardadas.</p>
+      }
+    </section>
+  </div>
+
+  <aside class="conceito" aria-labelledby="conceito-listas">
+    <h2 id="conceito-listas">Conceito</h2>
+
+    <h3>Duas pontas, O(1)</h3>
+    <p>
+      Internamente a lista é encadeada (blocos compactos ligados entre si). Por isso as pontas são
+      baratas e o meio é caro: acessar o índice 5000 percorre os elementos até lá.
+    </p>
+
+    <h3>Fila, pilha e log</h3>
+    <ul>
+      <li><strong>Fila (FIFO):</strong> entra por um lado, sai pelo outro — <code>LPUSH</code> + <code>RPOP</code>.</li>
+      <li><strong>Pilha (LIFO):</strong> entra e sai pelo mesmo lado — <code>LPUSH</code> + <code>LPOP</code>.</li>
+      <li><strong>Log limitado:</strong> <code>LPUSH</code> + <code>LTRIM 0 9</code> guarda só os 10 mais recentes.</li>
+    </ul>
+
+    <h3>Por que LMOVE e não RPOP</h3>
+    <p>
+      Com <code>RPOP</code>, se o worker morrer logo depois de tirar a tarefa, ela some. Com
+      <code>LMOVE pendentes processando RIGHT LEFT</code>, a tarefa vai para outra lista na mesma
+      operação atômica e só é removida quando o trabalho termina (padrão <em>fila confiável</em>).
+      Aqui, para simplificar, ela vai direto para as concluídas.
+    </p>
+
+    <h3>Workers sem polling</h3>
+    <p>
+      O worker deste lab pergunta a cada 2 s. Em produção use as versões bloqueantes,
+      <code>BLMOVE</code> ou <code>BRPOP</code>: o comando espera até chegar algo, sem gastar CPU nem rede.
+    </p>
+
+    <app-tabela-comandos [comandos]="comandos" />
+
+    <div class="callout callout--cuidado">
+      <strong>Cuidado</strong>
+      Listas não têm confirmação de processamento, histórico nem vários grupos de consumidores.
+      Quando você precisar disso, a estrutura certa é o <strong>stream</strong> (veja a página de
+      streams).
+    </div>
+  </aside>
+</div>

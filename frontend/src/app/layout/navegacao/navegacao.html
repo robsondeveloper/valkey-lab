@@ -1,0 +1,48 @@
+<div class="marca">
+  <a routerLink="/" class="marca__link" (click)="navegou.emit()">
+    <span class="marca__nome">valkey</span><span class="marca__lab">lab</span>
+  </a>
+  <app-status-servidor />
+</div>
+
+<nav aria-label="Módulos do laboratório">
+  <a
+    routerLink="/"
+    routerLinkActive="ativo"
+    [routerLinkActiveOptions]="{ exact: true }"
+    class="item"
+    data-tipo="sistema"
+    (click)="navegou.emit()"
+  >
+    <span class="item__chave"><app-tipo-tag tipo="sistema" /> <span>INFO server</span></span>
+    <span class="item__titulo">Início e visão geral</span>
+  </a>
+
+  @for (grupo of grupos; track grupo.nome) {
+    <p class="grupo" [id]="'grupo-' + $index">{{ grupo.nome }}</p>
+    <ul [attr.aria-labelledby]="'grupo-' + $index">
+      @for (modulo of grupo.modulos; track modulo.rota) {
+        <li>
+          <a
+            [routerLink]="'/' + modulo.rota"
+            routerLinkActive="ativo"
+            class="item"
+            [attr.data-tipo]="modulo.tipo"
+            (click)="navegou.emit()"
+          >
+            <span class="item__chave">
+              <app-tipo-tag [tipo]="modulo.tipo" [rotulo]="modulo.rotuloTag" />
+              <span>{{ modulo.padrao }}</span>
+            </span>
+            <span class="item__titulo">{{ modulo.titulo }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  }
+</nav>
+
+<p class="rodape">
+  Cada link mostra o <strong>tipo</strong> e o <strong>padrão de chave</strong> que a página usa no
+  Valkey.
+</p>

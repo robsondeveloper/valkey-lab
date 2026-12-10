@@ -1,0 +1,132 @@
+[aria-live] p {
+  margin-top: 10px;
+}
+
+.topo-select {
+  grid-auto-flow: column;
+  align-items: center;
+  gap: 8px;
+
+  select {
+    width: auto;
+  }
+}
+
+.placar {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+
+  li {
+    display: grid;
+    grid-template-columns: 34px minmax(80px, 150px) minmax(0, 1fr) 72px auto;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px;
+    border-radius: var(--raio);
+    transition: background 0.3s;
+
+    &:hover {
+      background: var(--superficie-2);
+    }
+
+    @media (max-width: 640px) {
+      grid-template-columns: 30px minmax(0, 1fr) 64px;
+
+      .placar__barra {
+        display: none;
+      }
+
+      .placar__acoes {
+        grid-column: 1 / -1;
+        justify-content: flex-end;
+      }
+    }
+  }
+}
+
+.placar__pos {
+  font-family: var(--fonte-display);
+  font-weight: 800;
+  font-size: 1.15rem;
+  text-align: right;
+  color: var(--tinta-3);
+}
+
+.placar--lider .placar__pos {
+  color: var(--cor-tipo);
+}
+
+.placar__nome {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.placar__barra {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--superficie-2);
+  overflow: hidden;
+
+  span {
+    display: block;
+    height: 100%;
+    border-radius: 5px;
+    background: color-mix(in srgb, var(--cor-tipo) 70%, white);
+    transition: width 0.4s ease;
+  }
+}
+
+.placar--lider .placar__barra span {
+  background: var(--cor-tipo);
+}
+
+.placar__pontos {
+  font-family: var(--fonte-mono);
+  font-weight: 700;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.placar__acoes {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.placar--destaque {
+  background: color-mix(in srgb, var(--cor-tipo) 9%, white);
+  animation: pulsar 1.2s ease-out;
+}
+
+@keyframes pulsar {
+  from {
+    background: color-mix(in srgb, var(--cor-tipo) 28%, white);
+  }
+}
+
+.duas-colunas {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+}
+
+.faixa {
+  list-style: none;
+  margin: 12px 0 6px;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: var(--superficie-2);
+    font-size: 0.9rem;
+  }
+}

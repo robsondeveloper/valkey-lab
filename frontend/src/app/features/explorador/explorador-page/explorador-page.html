@@ -1,0 +1,229 @@
+<app-pagina-cabecalho tipo="sistema" rotulo="SCAN" padrao="lab:*" titulo="Explorador e console">
+  <p>
+    Tudo o que as outras páginas criaram está aqui, como o Valkey enxerga: chaves com tipo e TTL.
+    Abra qualquer uma para ver o valor cru, ou digite comandos no console como faria no
+    <code>valkey-cli</code>.
+  </p>
+</app-pagina-cabecalho>
+
+<div class="grade-pagina">
+  <div class="lab">
+    <div class="callout">
+      <strong>Experimente</strong>
+      <ol>
+        <li>Use "Popular dados de exemplo" no Início e volte aqui para varrer <code>lab:*</code>.</li>
+        <li>Abra uma chave de cada tipo e compare as estruturas.</li>
+        <li>No console, rode <code>OBJECT ENCODING lab:ranking</code>: é como o Valkey guarda aquilo por dentro.</li>
+      </ol>
+    </div>
+
+    <section class="painel" aria-labelledby="titulo-scan">
+      <div class="painel__topo">
+        <h2 class="painel__titulo" id="titulo-scan">Keyspace <span class="fraco mono">SCAN</span></h2>
+      </div>
+      <form class="formulario" (submit)="escanearForm($event)" novalidate>
+        <label class="campo campo--largo">
+          <span>Padrão (MATCH)</span>
+          <input type="text" class="mono" [formField]="buscaForm.padrao" />
+        </label>
+        <label class="campo campo--curto">
+          <span>Limite</span>
+          <input type="number" [formField]="buscaForm.limite" />
+        </label>
+        <button type="submit" class="botao botao--primario">Varrer</button>
+      </form>
+      @for (campo of [buscaForm.padrao, buscaForm.limite]; track $index) {
+        @for (problema of campo().errors(); track problema.kind) {
+          <p class="erro-campo">{{ problema.message }}</p>
+        }
+      }
+
+      @if (chaves(); as lista) {
+        <div class="filtros" role="group" aria-label="Filtrar por tipo">
+          <button type="button" class="filtro" [attr.aria-pressed]="filtroTipo() === null" (click)="filtroTipo.set(null)">
+            todas · {{ lista.length }}
+          </button>
+          @for (par of contagemPorTipo(); track par[0]) {
+            <button type="button" class="filtro" [attr.data-tipo]="tipoVisual(par[0])" [attr.aria-pressed]="filtroTipo() === par[0]" (click)="filtroTipo.set(par[0])">
+              {{ par[0] }} · {{ par[1] }}
+            </button>
+          }
+        </div>
+
+        <div class="explorador">
+          <ul class="chaves" aria-label="Chaves encontradas">
+            @for (c of chavesFiltradas(); track c.chave) {
+              <li>
+                <button
+                  type="button"
+                  class="chave-item"
+                  [attr.aria-current]="selecionada()?.chave === c.chave"
+                  (click)="abrir(c.chave)"
+                >
+                  <app-tipo-tag [tipo]="tipoVisual(c.tipo)" [rotulo]="c.tipo.toUpperCase()" />
+                  <span class="chave-item__nome">{{ c.chave }}</span>
+                  <span class="chave-item__ttl" [class.fraco]="c.ttl < 0">{{ c.ttl === -1 ? '∞' : formatarTtl(c.ttl) }}</span>
+                </button>
+              </li>
+            } @empty {
+              <li class="vazio">Nenhuma chave casa com o padrão.</li>
+            }
+          </ul>
+
+          <div class="valor" aria-live="polite">
+            @if (selecionada(); as v) {
+              <div class="valor__topo">
+                <app-tipo-tag [tipo]="tipoVisual(v.tipo)" [rotulo]="v.tipo.toUpperCase()" />
+                <span class="chave">{{ v.chave }}</span>
+              </div>
+              <p class="painel__nota">TTL: {{ formatarTtl(v.ttl) }}</p>
+
+              @switch (v.tipo) {
+                @case ('string') {
+                  <pre class="valor__texto">{{ comoTexto(v.valor) }}</pre>
+                }
+                @case ('hash') {
+                  <table class="tabela">
+                    <thead><tr><th scope="col">campo</th><th scope="col">valor</th></tr></thead>
+                    <tbody>
+                      @for (par of comoHash(v.valor); track par[0]) {
+                        <tr><td><code>{{ par[0] }}</code></td><td class="mono">{{ par[1] }}</td></tr>
+                      }
+                    </tbody>
+                  </table>
+                }
+                @case ('list') {
+                  <ol class="valor__lista" start="0">
+                    @for (item of comoLista(v.valor); track $index) {
+                      <li><span class="mono fraco">{{ $index }}</span> <span class="mono">{{ item }}</span></li>
+                    }
+                  </ol>
+                }
+                @case ('set') {
+                  <ul class="valor__chips">
+                    @for (item of comoLista(v.valor); track item) {
+                      <li>{{ item }}</li>
+                    }
+                  </ul>
+                }
+                @case ('zset') {
+                  <table class="tabela">
+                    <thead><tr><th scope="col">membro</th><th scope="col" class="num">score</th></tr></thead>
+                    <tbody>
+                      @for (m of comoZset(v.valor); track m.membro) {
+                        <tr><td class="mono">{{ m.membro }}</td><td class="num mono">{{ m.score }}</td></tr>
+                      }
+                    </tbody>
+                  </table>
+                }
+                @case ('stream') {
+                  <ul class="valor__stream">
+                    @for (e of comoStream(v.valor); track e.id) {
+                      <li><code>{{ e.id }}</code> <span class="mono">{{ camposEvento(e) }}</span></li>
+                    }
+                  </ul>
+                }
+                @default {
+                  <pre class="valor__texto">{{ comoTexto(v.valor) }}</pre>
+                }
+              }
+
+              <div class="acoes valor__acoes">
+                @if (confirmandoRemocao()) {
+                  <button type="button" class="botao botao--mini botao--perigo-cheio" (click)="remover()">Confirmar DEL</button>
+                  <button type="button" class="botao botao--mini botao--fantasma" (click)="confirmandoRemocao.set(false)">Cancelar</button>
+                } @else {
+                  <button type="button" class="botao botao--mini botao--perigo" (click)="remover()">Apagar chave</button>
+                }
+              </div>
+            } @else {
+              <p class="vazio">Clique numa chave para ver o valor.</p>
+            }
+          </div>
+        </div>
+      }
+      @if (erro(); as mensagem) {
+        <p class="erro-msg" role="alert">{{ mensagem }}</p>
+      }
+    </section>
+
+    <section class="painel console" aria-labelledby="titulo-console">
+      <div class="painel__topo">
+        <h2 class="painel__titulo" id="titulo-console">Console <span class="fraco mono">valkey-cli</span></h2>
+        <button type="button" class="botao botao--mini" (click)="limparConsole()" [disabled]="!saidaConsole().length">Limpar</button>
+      </div>
+      <div class="exemplos" role="group" aria-label="Comandos de exemplo">
+        @for (ex of exemplos; track ex) {
+          <button type="button" class="exemplo" (click)="usarExemplo(ex)">{{ ex }}</button>
+        }
+      </div>
+      <div class="terminal" #saida role="log" aria-label="Saída do console">
+        @for (linha of saidaConsole(); track linha.id) {
+          <div class="terminal__bloco" [attr.data-tipo-saida]="linha.tipo">
+            <div class="terminal__comando"><span aria-hidden="true">valkey&gt; </span>{{ linha.comando }}</div>
+            @for (texto of linha.linhas; track $index) {
+              <div class="terminal__linha">{{ texto }}</div>
+            }
+          </div>
+        } @empty {
+          <p class="terminal__vazio">Digite um comando e tecle Enter. ↑ e ↓ navegam pelo histórico.</p>
+        }
+      </div>
+      <form class="console__form" (submit)="executar($event)" novalidate>
+        <label for="entrada-console" class="console__prompt">valkey&gt;</label>
+        <input
+          id="entrada-console"
+          #entradaConsole
+          type="text"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          placeholder="GET lab:contador:visitas"
+          [formField]="consoleForm.comando"
+          (keydown)="navegarHistorico($event)"
+        />
+        <button type="submit" class="botao botao--primario">Executar</button>
+      </form>
+    </section>
+  </div>
+
+  <aside class="conceito" aria-labelledby="conceito-explorador">
+    <h2 id="conceito-explorador">Conceito</h2>
+
+    <h3>Um único dicionário gigante</h3>
+    <p>
+      O banco é um mapa de chaves para valores tipados. Não há tabelas nem esquemas: a organização
+      vem da convenção de nomes, com <code>:</code> separando níveis (<code>lab:carrinho:ana</code>).
+      Ferramentas como esta usam essa convenção para agrupar e filtrar.
+    </p>
+
+    <h3>Por que SCAN e não KEYS</h3>
+    <p>
+      <code>KEYS lab:*</code> percorre o banco inteiro numa só vez e, como os comandos são executados
+      um de cada vez, ninguém é atendido enquanto ele roda. <code>SCAN</code> devolve um lote e um
+      cursor; o cliente chama de novo até o cursor voltar a <code>0</code>. Uma chave pode aparecer
+      duas vezes — trate duplicatas.
+    </p>
+    <pre><code>SCAN 0 MATCH lab:* COUNT 100
+1) "176"            ← próximo cursor
+2) 1) "lab:ranking"
+   2) "lab:fila:pendentes"</code></pre>
+
+    <h3>Codificação interna</h3>
+    <p>
+      O mesmo tipo pode ser guardado de formas diferentes. Um sorted set pequeno vira um
+      <code>listpack</code> compacto; ao crescer, passa a <code>skiplist</code>. Veja com
+      <code>OBJECT ENCODING</code> e meça com <code>MEMORY USAGE</code>.
+    </p>
+
+    <app-tabela-comandos [comandos]="comandos" />
+
+    <div class="callout callout--cuidado">
+      <strong>Cuidado</strong>
+      O console bloqueia comandos destrutivos ou que prendem a conexão (<code>FLUSHALL</code>,
+      <code>FLUSHDB</code>, <code>CONFIG</code>, <code>SHUTDOWN</code>, <code>MONITOR</code>,
+      <code>SUBSCRIBE</code>…). Mesmo assim, ele executa comandos de verdade: um <code>DEL</code>
+      aqui apaga a chave.
+    </div>
+  </aside>
+</div>

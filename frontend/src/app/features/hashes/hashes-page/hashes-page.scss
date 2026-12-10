@@ -1,0 +1,72 @@
+.catalogo {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 8px;
+
+  li:not(.vazio) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 8px;
+    padding: 10px 12px;
+    border: 1px solid var(--linha);
+    border-radius: var(--raio);
+  }
+}
+
+.catalogo__nome {
+  font-weight: 650;
+}
+
+.catalogo__preco {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.catalogo__id {
+  font-size: 0.75rem;
+  color: var(--cor-tipo);
+  align-self: center;
+}
+
+.catalogo__qtd {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: end;
+
+  .mono {
+    min-width: 2ch;
+    text-align: center;
+    font-weight: 700;
+  }
+}
+
+.visoes {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+}
+
+.chave {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.hash code {
+  color: var(--cor-tipo);
+}
+
+tfoot th,
+tfoot td {
+  border-top: 2px solid var(--linha-forte);
+  border-bottom: none;
+  font-weight: 700;
+}
+
+.total {
+  font-family: var(--fonte-display);
+  font-size: 1.05rem;
+}

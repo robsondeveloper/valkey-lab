@@ -1,0 +1,191 @@
+<app-pagina-cabecalho tipo="string" padrao="lab:cache:clima:*" titulo="Cache com TTL">
+  <p>
+    A "API de clima" deste lab é lenta de propósito (~1,5 s). Na primeira consulta o backend não
+    encontra nada no Valkey, busca na fonte e guarda o resultado com prazo de validade. Na segunda,
+    a resposta sai da memória.
+  </p>
+</app-pagina-cabecalho>
+
+<div class="grade-pagina">
+  <div class="lab">
+    <div class="callout">
+      <strong>Experimente</strong>
+      <ol>
+        <li>Consulte uma cidade e note a duração (MISS).</li>
+        <li>Consulte a mesma cidade de novo: HIT, em poucos milissegundos.</li>
+        <li>Espere o TTL zerar (ou clique em Invalidar) e consulte outra vez.</li>
+      </ol>
+    </div>
+
+    <section class="painel" aria-labelledby="titulo-consulta">
+      <div class="painel__topo">
+        <h2 class="painel__titulo" id="titulo-consulta">Consultar previsão</h2>
+        <label class="campo campo--curto ttl">
+          <span>TTL (segundos)</span>
+          <input
+            type="number"
+            [formField]="configForm.ttl"
+            [attr.aria-invalid]="configForm.ttl().invalid()"
+          />
+        </label>
+      </div>
+      @for (problema of configForm.ttl().errors(); track problema.kind) {
+        <p class="erro-campo">{{ problema.message }}</p>
+      }
+
+      <div class="cidades">
+        @for (cidade of cidades(); track cidade.id) {
+          <button
+            type="button"
+            class="cidade"
+            [class.cidade--quente]="emCache().has(cidade.id)"
+            (click)="consultar(cidade)"
+            [disabled]="consultando() !== null || configForm().invalid()"
+            [attr.aria-busy]="consultando() === cidade.id"
+          >
+            <span class="cidade__nome">{{ cidade.nome }}</span>
+            <span class="cidade__estado">
+              @if (consultando() === cidade.id) {
+                consultando…
+              } @else if (emCache().has(cidade.id)) {
+                em cache · {{ formatarTtl(emCache().get(cidade.id)!) }}
+              } @else {
+                fora do cache
+              }
+            </span>
+          </button>
+        } @empty {
+          <p class="vazio">Carregando cidades…</p>
+        }
+      </div>
+
+      @if (erro(); as mensagem) {
+        <p class="erro-msg" role="alert">{{ mensagem }}</p>
+      }
+    </section>
+
+    <section class="painel resultado" aria-labelledby="titulo-resultado" aria-live="polite">
+      <h2 class="painel__titulo" id="titulo-resultado">Última resposta</h2>
+      @if (ultimo(); as u) {
+        <div class="resultado__placar" [attr.data-origem]="u.resultado.origem">
+          <span class="resultado__selo">
+            {{ u.resultado.origem === 'CACHE' ? 'HIT · veio do Valkey' : 'MISS · veio da fonte lenta' }}
+          </span>
+          <span class="resultado__tempo">{{ formatarDuracao(u.duracaoMs) }}</span>
+        </div>
+        <div class="clima">
+          <div>
+            <p class="clima__cidade">{{ u.resultado.clima.cidade }}</p>
+            <p class="clima__condicao">{{ u.resultado.clima.condicao }} · umidade {{ u.resultado.clima.umidade }}%</p>
+          </div>
+          <p class="clima__temp">{{ u.resultado.clima.temperatura }}°C</p>
+        </div>
+        <p class="detalhe">
+          <span class="chave">{{ u.resultado.chave }}</span> · TTL na resposta:
+          {{ formatarTtl(u.resultado.ttlRestante) }} · consultado na fonte às
+          <strong>{{ u.resultado.clima.consultadoEm | date: 'HH:mm:ss' }}</strong>
+        </p>
+        @if (u.resultado.origem === 'CACHE') {
+          <p class="dica">
+            Repare: o horário "consultado na fonte" não muda enquanto o dado vem do cache. É o mesmo
+            JSON gravado no MISS.
+          </p>
+        }
+      } @else {
+        <p class="vazio">Escolha uma cidade acima.</p>
+      }
+    </section>
+
+    <div class="duas-colunas">
+      <section class="painel" aria-labelledby="titulo-historico">
+        <h2 class="painel__titulo" id="titulo-historico">Histórico de latência</h2>
+        @if (historico().length) {
+          <ul class="historico">
+            @for (c of historico(); track c.id) {
+              <li>
+                <span class="badge" [class.badge--ok]="c.origem === 'CACHE'" [class.badge--alerta]="c.origem === 'FONTE'">
+                  {{ c.origem === 'CACHE' ? 'HIT' : 'MISS' }}
+                </span>
+                <span class="historico__cidade">{{ c.cidade }}</span>
+                <span class="barra" aria-hidden="true">
+                  <span [attr.data-faixa]="faixaLatencia(c.duracaoMs)" [style.width.%]="larguraLatencia(c.duracaoMs)"></span>
+                </span>
+                <span class="historico__ms">{{ formatarDuracao(c.duracaoMs) }}</span>
+              </li>
+            }
+          </ul>
+          <p class="painel__nota">Escala logarítmica: cada marca é 10× mais lenta que a anterior.</p>
+        } @else {
+          <p class="vazio">As consultas aparecem aqui para comparar HIT e MISS.</p>
+        }
+      </section>
+
+      <section class="painel" aria-labelledby="titulo-em-cache">
+        <div class="painel__topo">
+          <h2 class="painel__titulo" id="titulo-em-cache">Em cache agora</h2>
+          <button type="button" class="botao botao--mini" (click)="atualizarEntradas()">Atualizar</button>
+        </div>
+        @if (entradasVivas().length) {
+          <ul class="entradas">
+            @for (e of entradasVivas(); track e.chave) {
+              <li [class.entradas--expirada]="e.restante === 0">
+                <span class="chave">{{ e.chave }}</span>
+                <span class="entradas__ttl mono">{{ e.restante === 0 ? 'expirou' : formatarTtl(e.restante) }}</span>
+                <button type="button" class="botao botao--mini botao--perigo" (click)="invalidar(e.cidadeId)">
+                  Invalidar
+                </button>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="vazio">Nenhuma chave de cache. Tudo o que for consultado aparece aqui com o TTL correndo.</p>
+        }
+      </section>
+    </div>
+  </div>
+
+  <aside class="conceito" aria-labelledby="conceito-cache">
+    <h2 id="conceito-cache">Conceito</h2>
+
+    <h3>String: o tipo mais simples</h3>
+    <p>
+      Uma chave aponta para uma sequência de bytes (até 512 MB): texto, número, JSON, até uma imagem.
+      Aqui o valor é o JSON da previsão do tempo.
+    </p>
+
+    <h3>Padrão cache-aside</h3>
+    <ol>
+      <li><code>GET lab:cache:clima:cuiaba</code></li>
+      <li>Achou? Devolve (<strong>HIT</strong>).</li>
+      <li>Não achou (<code>nil</code>)? Busca na fonte lenta (<strong>MISS</strong>)…</li>
+      <li>…e grava com <code>SET chave json EX 30</code> antes de responder.</li>
+    </ol>
+    <p>
+      A aplicação controla o cache; o Valkey só guarda. Se o Valkey cair, o sistema continua
+      funcionando (mais lento).
+    </p>
+
+    <h3>TTL e expiração</h3>
+    <p>
+      O <code>EX</code> define o tempo de vida. O Valkey remove chaves vencidas de dois jeitos: quando
+      alguém tenta lê-las (expiração passiva) e por amostragem periódica em segundo plano (ativa).
+      Uma chave vencida nunca é devolvida.
+    </p>
+
+    <h3>Onde se usa</h3>
+    <ul>
+      <li>Respostas de APIs externas e consultas pesadas ao banco relacional.</li>
+      <li>Sessões de usuário e tokens com validade.</li>
+      <li>Páginas ou fragmentos renderizados.</li>
+    </ul>
+
+    <app-tabela-comandos [comandos]="comandos" />
+
+    <div class="callout callout--cuidado">
+      <strong>Cuidado</strong>
+      Sem TTL, um cache só cresce e serve dado velho para sempre. E se muitas requisições derem MISS
+      ao mesmo tempo, todas vão à fonte juntas (<em>cache stampede</em>); em produção, use TTL com
+      variação aleatória ou um lock (<code>SET chave valor NX EX</code>).
+    </div>
+  </aside>
+</div>

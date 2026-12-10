@@ -1,0 +1,121 @@
+.trilho {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.ponta {
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: var(--raio);
+  background: var(--superficie-2);
+  font-size: 0.72rem;
+  color: var(--tinta-2);
+  text-align: center;
+
+  strong {
+    font-family: var(--fonte-mono);
+    font-size: 0.85rem;
+    color: var(--cor-tipo);
+  }
+}
+
+.celulas {
+  list-style: none;
+  margin: 0;
+  padding: 4px 2px 8px;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  min-height: 104px;
+  align-items: stretch;
+}
+
+.celula {
+  flex: 0 0 124px;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 4px;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--cor-tipo) 35%, white);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  font-size: 0.82rem;
+  animation: entrar 0.25s ease-out;
+}
+
+@keyframes entrar {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.celula__indice {
+  font-size: 0.68rem;
+  color: var(--tinta-3);
+}
+
+.celula__texto {
+  line-height: 1.3;
+}
+
+.celula__rodape {
+  font-family: var(--fonte-mono);
+  font-size: 0.7rem;
+  color: var(--tinta-3);
+}
+
+.celula--urgente {
+  border-style: dashed;
+  border-color: var(--alerta);
+
+  .celula__rodape {
+    color: var(--alerta);
+  }
+}
+
+.celula--proxima {
+  border: 2px solid var(--cor-tipo);
+  background: color-mix(in srgb, var(--cor-tipo) 9%, white);
+
+  .celula__rodape {
+    color: var(--cor-tipo);
+  }
+}
+
+.celulas__vazia {
+  align-self: center;
+  margin: 0 auto;
+  font-family: var(--fonte-mono);
+  font-size: 0.85rem;
+  color: var(--tinta-3);
+}
+
+[aria-live] p {
+  margin-top: 10px;
+}
+
+.concluidas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px;
+    border-radius: var(--raio);
+    background: var(--superficie-2);
+    font-size: 0.9rem;
+  }
+}

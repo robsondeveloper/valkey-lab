@@ -1,0 +1,105 @@
+.contadores {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.contador {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+
+  .chave {
+    font-size: 0.74rem;
+  }
+}
+
+.contador__valor {
+  font-family: var(--fonte-display);
+  font-weight: 800;
+  font-size: 2.2rem;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--cor-tipo);
+  font-variant-numeric: tabular-nums;
+}
+
+.contador__nome {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.novo {
+  padding-top: 14px;
+  border-top: 1px dashed var(--linha);
+}
+
+.janela {
+  margin-top: 16px;
+  display: grid;
+  gap: 10px;
+}
+
+.janela__status {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--raio);
+  background: var(--ok-fundo);
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.janela[data-permitido='false'] .janela__status {
+  background: var(--perigo-fundo);
+  color: var(--perigo);
+}
+
+.janela__codigo {
+  font-family: var(--fonte-display);
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.fita-topo {
+  margin: 16px 0 6px;
+}
+
+.fita {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+
+  li {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    padding: 4px 0;
+    border-radius: 4px;
+    font-family: var(--fonte-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: var(--ok-fundo);
+    color: var(--ok);
+
+    small {
+      font-size: 0.66rem;
+      font-weight: 500;
+    }
+  }
+
+  li[data-status='429'] {
+    background: var(--perigo-fundo);
+    color: var(--perigo);
+  }
+}

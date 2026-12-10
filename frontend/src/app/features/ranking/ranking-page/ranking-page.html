@@ -1,0 +1,184 @@
+<app-pagina-cabecalho tipo="zset" padrao="lab:ranking" titulo="Ranking com sorted sets">
+  <p>
+    Um sorted set é um set em que cada membro carrega um <strong>score</strong> numérico. O Valkey
+    mantém os membros sempre ordenados pelo score: o placar nunca precisa ser reordenado na
+    aplicação.
+  </p>
+</app-pagina-cabecalho>
+
+<div class="grade-pagina">
+  <div class="lab">
+    <div class="callout">
+      <strong>Experimente</strong>
+      <ol>
+        <li>Dê pontos a um jogador novo: <code>ZINCRBY</code> cria o membro já na posição certa.</li>
+        <li>Use +50 num jogador do meio e veja-o subir no placar.</li>
+        <li>Consulte uma faixa de pontos (ex.: 100 a 300).</li>
+      </ol>
+    </div>
+
+    <section class="painel" aria-labelledby="titulo-pontuar">
+      <h2 class="painel__titulo" id="titulo-pontuar">Pontuar</h2>
+      <form class="formulario" (submit)="pontuar($event)" novalidate>
+        <label class="campo campo--largo">
+          <span>Jogador</span>
+          <input type="text" placeholder="ana" [formField]="pontuacaoForm.jogador" [attr.aria-invalid]="pontuacaoForm.jogador().touched() && pontuacaoForm.jogador().invalid()" />
+        </label>
+        <label class="campo campo--curto">
+          <span>Pontos</span>
+          <input type="number" [formField]="pontuacaoForm.pontos" />
+        </label>
+        <button type="submit" class="botao botao--primario">ZINCRBY</button>
+      </form>
+      @if (pontuacaoForm.jogador().touched()) {
+        @for (problema of pontuacaoForm.jogador().errors(); track problema.kind) {
+          <p class="erro-campo">{{ problema.message }}</p>
+        }
+      }
+      @for (problema of pontuacaoForm.pontos().errors(); track problema.kind) {
+        <p class="erro-campo">{{ problema.message }}</p>
+      }
+      <div aria-live="polite">
+        @if (ultimaPontuacao(); as u) {
+          <p class="ok-msg">
+            {{ u.jogador }} agora tem <strong>{{ u.pontos | number }}</strong> pontos
+            @if (u.posicao !== null) { e está em <strong>{{ u.posicao }}º</strong> lugar }.
+          </p>
+        }
+      </div>
+      @if (erro(); as mensagem) {
+        <p class="erro-msg" role="alert">{{ mensagem }}</p>
+      }
+    </section>
+
+    <section class="painel" aria-labelledby="titulo-placar">
+      <div class="painel__topo">
+        <h2 class="painel__titulo" id="titulo-placar">
+          Placar <span class="fraco mono">ZCARD = {{ ranking()?.totalJogadores ?? 0 }}</span>
+        </h2>
+        <label class="campo topo-select">
+          <span>Mostrar</span>
+          <select (change)="mudarTop($event)">
+            @for (n of opcoesTop; track n) {
+              <option [value]="n" [selected]="n === top()">Top {{ n }}</option>
+            }
+          </select>
+        </label>
+      </div>
+
+      @if (ranking()?.jogadores?.length) {
+        <ol class="placar">
+          @for (j of ranking()!.jogadores; track j.jogador) {
+            <li [class.placar--destaque]="destaque() === j.jogador" [class.placar--lider]="j.posicao === 1">
+              <span class="placar__pos">{{ j.posicao }}</span>
+              <span class="placar__nome">{{ j.jogador }}</span>
+              <span class="placar__barra" aria-hidden="true">
+                <span [style.width.%]="(j.pontos / maiorPontuacao()) * 100"></span>
+              </span>
+              <span class="placar__pontos">{{ j.pontos | number }}</span>
+              <span class="placar__acoes">
+                <button type="button" class="botao botao--mini" (click)="somar(j.jogador, 10)" [attr.aria-label]="'Dar 10 pontos a ' + j.jogador">+10</button>
+                <button type="button" class="botao botao--mini" (click)="somar(j.jogador, 50)" [attr.aria-label]="'Dar 50 pontos a ' + j.jogador">+50</button>
+                <button type="button" class="botao botao--mini" (click)="somar(j.jogador, -10)" [attr.aria-label]="'Tirar 10 pontos de ' + j.jogador">−10</button>
+                <button type="button" class="botao-icone" (click)="remover(j.jogador)" [attr.aria-label]="'Remover ' + j.jogador">×</button>
+              </span>
+            </li>
+          }
+        </ol>
+      } @else {
+        <p class="vazio">Placar vazio. Pontue alguém acima ou use "Popular dados de exemplo" no Início.</p>
+      }
+    </section>
+
+    <div class="duas-colunas">
+      <section class="painel" aria-labelledby="titulo-busca">
+        <h2 class="painel__titulo" id="titulo-busca">Posição de um jogador</h2>
+        <form class="formulario" (submit)="buscar($event)" novalidate>
+          <label class="campo campo--largo">
+            <span>Jogador</span>
+            <input type="text" [formField]="buscaForm.jogador" />
+          </label>
+          <button type="submit" class="botao">ZSCORE + ZREVRANK</button>
+        </form>
+        <div aria-live="polite">
+          @if (encontrado(); as e) {
+            <p class="ok-msg">{{ e.jogador }}: {{ e.pontos | number }} pontos · {{ e.posicao }}º lugar</p>
+          }
+          @if (naoEncontrado(); as texto) {
+            <p class="aviso-msg">{{ texto }}</p>
+          }
+        </div>
+      </section>
+
+      <section class="painel" aria-labelledby="titulo-faixa">
+        <h2 class="painel__titulo" id="titulo-faixa">Faixa de pontos</h2>
+        <form class="formulario" (submit)="buscarFaixa($event)" novalidate>
+          <label class="campo campo--curto">
+            <span>Mínimo</span>
+            <input type="number" [formField]="faixaForm.min" />
+          </label>
+          <label class="campo campo--curto">
+            <span>Máximo</span>
+            <input type="number" [formField]="faixaForm.max" />
+          </label>
+          <button type="submit" class="botao">BYSCORE</button>
+        </form>
+        @for (problema of faixaForm.max().errors(); track problema.kind) {
+          <p class="erro-campo">{{ problema.message }}</p>
+        }
+        @if (resultadoFaixa(); as lista) {
+          @if (lista.length) {
+            <ul class="faixa">
+              @for (j of lista; track j.jogador) {
+                <li><span>{{ j.jogador }}</span><span class="mono">{{ j.pontos | number }}</span></li>
+              }
+            </ul>
+            <p class="painel__nota">Ordem crescente de score: é a ordem natural do sorted set.</p>
+          } @else {
+            <p class="vazio">(empty array) — ninguém nessa faixa.</p>
+          }
+        }
+      </section>
+    </div>
+  </div>
+
+  <aside class="conceito" aria-labelledby="conceito-zset">
+    <h2 id="conceito-zset">Conceito</h2>
+
+    <h3>Membro único + score</h3>
+    <p>
+      Como no set, cada membro aparece uma vez só. O score é um número de ponto flutuante; empates
+      são desempatados pela ordem alfabética do membro. A ordem é mantida a cada escrita.
+    </p>
+
+    <h3>Como é rápido</h3>
+    <p>
+      Por dentro há duas estruturas: uma tabela hash (membro → score, para <code>ZSCORE</code> em
+      O(1)) e uma <em>skip list</em> ordenada, que permite inserir, achar a posição e ler faixas em
+      O(log N).
+    </p>
+    <pre><code>ZINCRBY lab:ranking 50 ana
+ZRANGE lab:ranking 0 2 REV WITHSCORES
+1) "ana"
+2) "350"
+3) "bruno"
+4) "290"</code></pre>
+
+    <h3>Onde se usa</h3>
+    <ul>
+      <li>Placares e "mais vendidos" / "mais lidos".</li>
+      <li>Filas de prioridade e agendamento (score = timestamp de execução).</li>
+      <li>Rate limit de janela deslizante (score = horário de cada requisição).</li>
+      <li>Índices secundários: buscar por faixa de preço, de data, de idade.</li>
+    </ul>
+
+    <app-tabela-comandos [comandos]="comandos" />
+
+    <div class="callout callout--cuidado">
+      <strong>Cuidado</strong>
+      <code>ZREVRANGE</code> e <code>ZRANGEBYSCORE</code> ainda funcionam, mas desde o Redis 6.2 a
+      forma unificada é <code>ZRANGE</code> com <code>REV</code>, <code>BYSCORE</code> ou
+      <code>BYLEX</code>. E o score é um double: inteiros acima de 2^53 perdem precisão.
+    </div>
+  </aside>
+</div>

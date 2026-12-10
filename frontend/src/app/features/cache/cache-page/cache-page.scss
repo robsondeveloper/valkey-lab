@@ -1,0 +1,213 @@
+.ttl input {
+  width: 110px;
+}
+
+.cidades {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.cidade {
+  display: grid;
+  gap: 2px;
+  text-align: left;
+  padding: 10px 12px;
+  border: 1px solid var(--linha-forte);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+
+  &:hover:not(:disabled) {
+    border-color: var(--cor-tipo);
+  }
+
+  &:disabled {
+    cursor: progress;
+    opacity: 0.7;
+  }
+
+  &[aria-busy='true'] {
+    border-color: var(--cor-tipo);
+    background: repeating-linear-gradient(
+      -45deg,
+      color-mix(in srgb, var(--cor-tipo) 7%, white) 0 8px,
+      white 8px 16px
+    );
+    background-size: 200% 100%;
+    animation: listras 1s linear infinite;
+    opacity: 1;
+  }
+}
+
+@keyframes listras {
+  to {
+    background-position: -45px 0;
+  }
+}
+
+.cidade--quente {
+  border-color: color-mix(in srgb, var(--cor-tipo) 55%, white);
+  background: color-mix(in srgb, var(--cor-tipo) 6%, white);
+
+  .cidade__estado {
+    color: var(--cor-tipo);
+  }
+}
+
+.cidade__nome {
+  font-weight: 650;
+}
+
+.cidade__estado {
+  font-family: var(--fonte-mono);
+  font-size: 0.74rem;
+  color: var(--tinta-3);
+}
+
+.resultado {
+  display: grid;
+  gap: 12px;
+}
+
+.resultado__placar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  border-radius: var(--raio);
+  background: var(--alerta-fundo);
+  color: var(--alerta);
+
+  &[data-origem='CACHE'] {
+    background: var(--ok-fundo);
+    color: var(--ok);
+  }
+}
+
+.resultado__selo {
+  font-family: var(--fonte-mono);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.resultado__tempo {
+  font-family: var(--fonte-display);
+  font-weight: 800;
+  font-size: clamp(2.2rem, 1.6rem + 2.4vw, 3.4rem);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.clima {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.clima__cidade {
+  font-family: var(--fonte-display);
+  font-weight: 700;
+  font-size: 1.2rem;
+}
+
+.clima__condicao {
+  color: var(--tinta-2);
+}
+
+.clima__temp {
+  font-family: var(--fonte-display);
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.detalhe,
+.dica {
+  font-size: 0.86rem;
+  color: var(--tinta-2);
+}
+
+.dica {
+  padding-left: 10px;
+  border-left: 3px solid var(--ok);
+}
+
+.duas-colunas {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+}
+
+.historico,
+.entradas {
+  list-style: none;
+  margin: 12px 0 8px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.historico li {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 90px 64px;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.86rem;
+}
+
+.historico__cidade {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.historico__ms {
+  text-align: right;
+  font-family: var(--fonte-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.barra {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--superficie-2);
+  overflow: hidden;
+
+  span {
+    display: block;
+    height: 100%;
+    background: var(--ok);
+
+    &[data-faixa='media'] {
+      background: #c07a00;
+    }
+
+    &[data-faixa='lenta'] {
+      background: var(--perigo);
+    }
+  }
+}
+
+.entradas li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.entradas__ttl {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--cor-tipo);
+  font-variant-numeric: tabular-nums;
+}
+
+.entradas--expirada {
+  opacity: 0.5;
+}

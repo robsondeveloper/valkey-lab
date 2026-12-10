@@ -1,0 +1,59 @@
+// Tokens do Valkey Lab.
+// Cada estrutura de dados do Valkey tem uma "cor de tipo" usada de forma consistente:
+// navegação, cabeçalhos, tags do explorador e visualizações.
+:root {
+  --bg: #f1f4f7;
+  --superficie: #ffffff;
+  --superficie-2: #e8edf2;
+  --tinta: #0e1726;
+  --tinta-2: #3f4b61;
+  --tinta-3: #5a667b;
+  --linha: #d3dae2;
+  --linha-forte: #a9b4c2;
+
+  --ok: #067647;
+  --ok-fundo: #e2f3e9;
+  --perigo: #b42318;
+  --perigo-fundo: #fdebe9;
+  --alerta: #8a4b00;
+  --alerta-fundo: #fff2d9;
+
+  --t-string: #1d4ed8;
+  --t-hash: #6d28d9;
+  --t-list: #0f766e;
+  --t-set: #a15c07;
+  --t-zset: #be123c;
+  --t-stream: #4d7c0f;
+  --t-pubsub: #a21caf;
+  --t-sistema: #334155;
+  --cor-tipo: var(--t-sistema);
+
+  --term-fundo: #0b1020;
+  --term-fundo-2: #121a2e;
+  --term-linha: #222c45;
+  --term-tinta: #d7deea;
+  --term-fraca: #8d99b0;
+  --term-prompt: #8fb0ff;
+  --term-ok: #63d996;
+  --term-media: #f5b74f;
+  --term-lenta: #ff8a94;
+
+  --fonte-display: 'Bricolage Grotesque Variable', 'Segoe UI', system-ui, sans-serif;
+  --fonte-texto: 'Instrument Sans Variable', 'Segoe UI', system-ui, sans-serif;
+  --fonte-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  --raio: 6px;
+  --raio-grande: 10px;
+  --sombra: 0 1px 2px rgb(14 23 38 / 6%), 0 4px 14px rgb(14 23 38 / 5%);
+  --largura-nav: 272px;
+}
+
+[data-tipo='string'] { --cor-tipo: var(--t-string); }
+[data-tipo='hash'] { --cor-tipo: var(--t-hash); }
+[data-tipo='list'] { --cor-tipo: var(--t-list); }
+[data-tipo='set'] { --cor-tipo: var(--t-set); }
+[data-tipo='zset'] { --cor-tipo: var(--t-zset); }
+[data-tipo='stream'] { --cor-tipo: var(--t-stream); }
+[data-tipo='pubsub'] { --cor-tipo: var(--t-pubsub); }
+[data-tipo='sistema'],
+[data-tipo='none'] { --cor-tipo: var(--t-sistema); }

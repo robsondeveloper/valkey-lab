@@ -1,0 +1,67 @@
+<div class="barra">
+  <button
+    type="button"
+    class="alternar"
+    (click)="terminal.alternar()"
+    [attr.aria-expanded]="terminal.aberto()"
+    aria-controls="terminal-log"
+  >
+    <span class="seta" [class.seta--fechada]="!terminal.aberto()" aria-hidden="true">▾</span>
+    Terminal
+  </button>
+  <span class="resumo">
+    {{ terminal.entradas().length }} {{ terminal.entradas().length === 1 ? 'chamada' : 'chamadas' }} ·
+    {{ terminal.totalComandos() }} {{ terminal.totalComandos() === 1 ? 'comando' : 'comandos' }} no Valkey
+  </span>
+  <span class="legenda" aria-hidden="true">barra = latência total da chamada (escala log)</span>
+  <button
+    type="button"
+    class="limpar"
+    (click)="terminal.limpar()"
+    [disabled]="!terminal.entradas().length"
+  >
+    Limpar
+  </button>
+</div>
+
+@if (terminal.aberto()) {
+  <div id="terminal-log" class="log" role="log" aria-label="Comandos enviados ao Valkey" #log>
+    @for (e of terminal.entradas(); track e.id) {
+      <div class="entrada">
+        <div class="req">
+          <time class="hora" [attr.datetime]="e.hora.toISOString()">{{ e.hora | date: 'HH:mm:ss' }}</time>
+          @if (e.origem === 'sse') {
+            <span class="metodo metodo--sse">SSE</span>
+          } @else {
+            <span class="metodo">{{ e.metodo }}</span>
+          }
+          <span class="url">{{ e.url }}</span>
+          @if (e.status !== null || e.erro) {
+            <span [class]="classeStatus(e.status)">{{ e.status ?? 'ERRO' }}</span>
+          }
+          <span class="lat" aria-hidden="true">
+            <span
+              class="lat__barra"
+              [attr.data-faixa]="faixaLatencia(e.duracaoMs)"
+              [style.width.%]="larguraLatencia(e.duracaoMs)"
+            ></span>
+          </span>
+          <span class="dur" [attr.data-faixa]="faixaLatencia(e.duracaoMs)">{{ formatarDuracao(e.duracaoMs) }}</span>
+        </div>
+        @for (comando of e.comandos; track $index) {
+          <div class="cmd"><span class="prompt" aria-hidden="true">valkey&gt;</span>{{ comando }}</div>
+        }
+        @if (e.erro) {
+          <div class="cmd cmd--erro">(erro) {{ e.erro }}</div>
+        } @else if (!e.comandos.length) {
+          <div class="cmd cmd--nada">(nenhum comando enviado ao Valkey)</div>
+        }
+      </div>
+    } @empty {
+      <p class="vazio">
+        Faça qualquer ação numa página: cada chamada à API aparece aqui com os comandos exatos que o
+        backend enviou ao Valkey e quanto tempo levou.
+      </p>
+    }
+  </div>
+}

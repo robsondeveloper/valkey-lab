@@ -1,0 +1,161 @@
+<app-pagina-cabecalho tipo="pubsub" padrao="lab:chat:{canal}" titulo="Chat com Pub/Sub">
+  <p>
+    Pub/Sub não guarda nada: quem publica (<code>PUBLISH</code>) entrega a mensagem para quem estiver
+    inscrito (<code>SUBSCRIBE</code>) <strong>naquele instante</strong>. O navegador recebe via
+    Server-Sent Events; o backend é quem faz o SUBSCRIBE no Valkey.
+  </p>
+</app-pagina-cabecalho>
+
+<div class="grade-pagina">
+  <div class="lab">
+    <div class="callout">
+      <strong>Experimente</strong>
+      <ol>
+        <li>
+          <a href="/pubsub" target="_blank" rel="noopener">Abra esta página em outra aba</a> e
+          converse entre as duas.
+        </li>
+        <li>Veja o número de receptores mudar conforme as abas se inscrevem.</li>
+        <li>Desinscreva uma aba, envie pela outra e inscreva de novo: a mensagem se perdeu.</li>
+      </ol>
+    </div>
+
+    <section class="painel" aria-labelledby="titulo-chat">
+      <div class="painel__topo">
+        <h2 class="painel__titulo" id="titulo-chat">Canal</h2>
+        <span class="estado" [attr.data-estado]="estado()" role="status">
+          @switch (estado()) {
+            @case ('inscrito') { inscrito em lab:chat:{{ canalInscrito() }} }
+            @case ('conectando') { conectando… }
+            @case ('reconectando') { conexão caiu, tentando de novo… }
+            @default { fora do canal }
+          }
+        </span>
+      </div>
+
+      <div class="formulario">
+        <label class="campo">
+          <span>Canal</span>
+          <input type="text" [formField]="configForm.canal" [attr.aria-invalid]="configForm.canal().invalid()" />
+        </label>
+        <label class="campo">
+          <span>Seu nome</span>
+          <input type="text" [formField]="configForm.autor" />
+        </label>
+        @if (canalInscrito() === config().canal) {
+          <button type="button" class="botao" (click)="desinscrever()">UNSUBSCRIBE</button>
+        } @else {
+          <button type="button" class="botao botao--tipo" (click)="inscrever()" [disabled]="configForm.canal().invalid()">
+            SUBSCRIBE
+          </button>
+        }
+      </div>
+      @for (problema of configForm.canal().errors(); track problema.kind) {
+        <p class="erro-campo">{{ problema.message }}</p>
+      }
+
+      <div class="chat" #lista role="log" aria-label="Mensagens recebidas">
+        @for (m of mensagens(); track m.id) {
+          <div class="msg" [class.msg--minha]="souEu(m)">
+            <span class="msg__autor">{{ m.autor }} <time>{{ m.enviadaEm | date: 'HH:mm:ss' }}</time></span>
+            <span class="msg__texto">{{ m.texto }}</span>
+          </div>
+        } @empty {
+          <p class="chat__vazio">
+            @if (canalInscrito()) {
+              Inscrito. Mensagens publicadas a partir de agora aparecem aqui — as anteriores não
+              existem mais.
+            } @else {
+              Fora do canal: tudo o que for publicado agora será perdido para esta aba.
+            }
+          </p>
+        }
+      </div>
+
+      <form class="formulario envio" (submit)="publicar($event)" novalidate>
+        <label class="campo campo--largo">
+          <span>Mensagem para lab:chat:{{ config().canal }}</span>
+          <input type="text" placeholder="Oi, pessoal!" [formField]="envioForm.texto" autocomplete="off" />
+        </label>
+        <button type="submit" class="botao botao--primario">PUBLISH</button>
+      </form>
+      @for (problema of envioForm.texto().errors(); track problema.kind) {
+        @if (envioForm.texto().touched()) {
+          <p class="erro-campo">{{ problema.message }}</p>
+        }
+      }
+      <div aria-live="polite">
+        @if (ultimaPublicacao(); as p) {
+          <p [class]="p.receptores ? 'ok-msg' : 'aviso-msg'">
+            <code>PUBLISH {{ p.chaveCanal }}</code> devolveu <strong>{{ p.receptores }}</strong>:
+            {{ p.receptores ? 'a mensagem chegou a ' + p.receptores + ' inscrito(s).' : 'ninguém estava ouvindo; a mensagem se perdeu.' }}
+          </p>
+        }
+      </div>
+      @if (erro(); as mensagem) {
+        <p class="erro-msg" role="alert">{{ mensagem }}</p>
+      }
+    </section>
+
+    <section class="painel" aria-labelledby="titulo-canais">
+      <div class="painel__topo">
+        <h2 class="painel__titulo" id="titulo-canais">Canais ativos <span class="fraco mono">PUBSUB</span></h2>
+        <button type="button" class="botao botao--mini" (click)="carregarCanais()">Atualizar</button>
+      </div>
+      @if (canais().length) {
+        <table class="tabela">
+          <thead>
+            <tr><th scope="col">Canal</th><th scope="col" class="num">Inscritos</th></tr>
+          </thead>
+          <tbody>
+            @for (c of canais(); track c.chaveCanal) {
+              <tr>
+                <td><code>{{ c.chaveCanal }}</code></td>
+                <td class="num">{{ c.inscritos }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <p class="vazio">Nenhum canal com inscritos. Um canal só "existe" enquanto alguém está ouvindo.</p>
+      }
+    </section>
+  </div>
+
+  <aside class="conceito" aria-labelledby="conceito-pubsub">
+    <h2 id="conceito-pubsub">Conceito</h2>
+
+    <h3>Rádio, não correio</h3>
+    <p>
+      Um canal não é uma chave: não aparece no <code>SCAN</code>, não tem TTL e nenhuma mensagem fica
+      armazenada. O Valkey só mantém a lista de quem está ouvindo cada canal e repassa cada mensagem
+      na hora. Quem
+      estava desligado não recebe depois.
+    </p>
+
+    <h3>O caminho desta página</h3>
+    <ol>
+      <li>Ao abrir a página, o navegador abre um <code>EventSource</code> para o backend.</li>
+      <li>O backend executa <code>SUBSCRIBE lab:chat:geral</code> numa conexão dedicada.</li>
+      <li>Ao enviar, o backend executa <code>PUBLISH</code>; o Valkey entrega a todas as conexões inscritas.</li>
+      <li>Cada conexão do backend repassa a mensagem à sua aba via SSE.</li>
+    </ol>
+
+    <h3>Onde se usa</h3>
+    <ul>
+      <li>Chat e notificações em tempo real.</li>
+      <li>Avisar todas as instâncias de uma aplicação para invalidar um cache local.</li>
+      <li>Espalhar eventos de WebSocket entre vários servidores.</li>
+      <li><code>PSUBSCRIBE lab:chat:*</code> assina por padrão; as notificações de keyspace também usam Pub/Sub.</li>
+    </ul>
+
+    <app-tabela-comandos [comandos]="comandos" />
+
+    <div class="callout callout--cuidado">
+      <strong>Cuidado</strong>
+      Sem persistência e sem confirmação: se o consumidor estiver fora, lento ou reiniciando, a
+      mensagem some (entrega "no máximo uma vez"). Um inscrito lento demais é desconectado pelo
+      servidor quando seu buffer de saída estoura. Para não perder eventos, use streams.
+    </div>
+  </aside>
+</div>

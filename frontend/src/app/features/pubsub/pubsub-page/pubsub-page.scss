@@ -1,0 +1,91 @@
+.estado {
+  font-family: var(--fonte-mono);
+  font-size: 0.78rem;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--superficie-2);
+  color: var(--tinta-2);
+
+  &[data-estado='inscrito'] {
+    background: color-mix(in srgb, var(--cor-tipo) 12%, white);
+    color: var(--cor-tipo);
+  }
+
+  &[data-estado='reconectando'] {
+    background: var(--alerta-fundo);
+    color: var(--alerta);
+  }
+}
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 300px;
+  margin: 14px 0;
+  padding: 12px;
+  overflow-y: auto;
+  border-radius: var(--raio);
+  background: var(--superficie-2);
+}
+
+.chat__vazio {
+  margin: auto;
+  max-width: 44ch;
+  text-align: center;
+  color: var(--tinta-3);
+  font-size: 0.9rem;
+}
+
+.msg {
+  display: grid;
+  gap: 2px;
+  max-width: min(80%, 460px);
+  padding: 7px 11px;
+  border-radius: 12px 12px 12px 3px;
+  background: var(--superficie);
+  border: 1px solid var(--linha);
+  align-self: flex-start;
+  animation: chegar 0.2s ease-out;
+}
+
+@keyframes chegar {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.msg--minha {
+  align-self: flex-end;
+  border-radius: 12px 12px 3px 12px;
+  background: var(--cor-tipo);
+  border-color: var(--cor-tipo);
+  color: #fff;
+
+  .msg__autor,
+  time {
+    color: rgb(255 255 255 / 82%);
+  }
+}
+
+.msg__autor {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--cor-tipo);
+
+  time {
+    font-weight: 400;
+    margin-left: 6px;
+    color: var(--tinta-3);
+    font-family: var(--fonte-mono);
+  }
+}
+
+.msg__texto {
+  word-break: break-word;
+}
+
+[aria-live] p {
+  margin-top: 10px;
+}
