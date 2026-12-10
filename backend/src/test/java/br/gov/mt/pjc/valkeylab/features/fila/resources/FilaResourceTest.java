@@ -16,7 +16,7 @@ class FilaResourceTest {
 
     @BeforeEach
     void limpar() {
-        given().when().delete("/api/sistema/dados").then().statusCode(200);
+        given().when().delete("/v1/sistema/dados").then().statusCode(200);
     }
 
     @Test
@@ -25,12 +25,12 @@ class FilaResourceTest {
         enfileirar("segunda", false);
         given().contentType(JSON).body("""
                 {"descricao": "urgente", "urgente": true}
-                """).when().post("/api/filas/tarefas").then()
+                """).when().post("/v1/filas/tarefas").then()
                 .statusCode(200)
                 .body("comandos[0]", startsWith("RPUSH lab:fila:pendentes"));
 
         // LRANGE 0 -1: índice 0 = LEFT; o último (RIGHT) é o próximo a sair
-        given().when().get("/api/filas").then()
+        given().when().get("/v1/filas").then()
                 .statusCode(200)
                 .body("dados.pendentes.descricao", contains("segunda", "primeira", "urgente"))
                 .body("dados.totalPendentes", equalTo(3));
@@ -39,8 +39,8 @@ class FilaResourceTest {
         processar("primeira");
         processar("segunda");
 
-        given().when().post("/api/filas/processamentos").then().statusCode(200).body("dados", nullValue());
-        given().when().get("/api/filas").then()
+        given().when().post("/v1/filas/processamentos").then().statusCode(200).body("dados", nullValue());
+        given().when().get("/v1/filas").then()
                 .statusCode(200)
                 .body("dados.concluidas.descricao", contains("segunda", "primeira", "urgente"));
     }
@@ -48,11 +48,11 @@ class FilaResourceTest {
     private void enfileirar(String descricao, boolean urgente) {
         given().contentType(JSON).body("""
                 {"descricao": "%s", "urgente": %s}
-                """.formatted(descricao, urgente)).when().post("/api/filas/tarefas").then().statusCode(200);
+                """.formatted(descricao, urgente)).when().post("/v1/filas/tarefas").then().statusCode(200);
     }
 
     private void processar(String descricaoEsperada) {
-        given().when().post("/api/filas/processamentos").then()
+        given().when().post("/v1/filas/processamentos").then()
                 .statusCode(200)
                 .body("dados.descricao", equalTo(descricaoEsperada))
                 .body("comandos[0]", equalTo("LMOVE lab:fila:pendentes lab:fila:concluidas RIGHT LEFT"));

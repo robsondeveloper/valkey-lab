@@ -26,13 +26,13 @@ class PubSubResourceTest {
             {"canal": "testes", "autor": "Ana", "texto": "Olá!"}
             """;
 
-    @TestHTTPResource("/api/pubsub/canais/testes/mensagens")
+    @TestHTTPResource("/v1/pubsub/canais/testes/mensagens")
     URI urlAssinatura;
 
     @Test
     void deveEntregarMensagemSomenteParaQuemEstaInscrito() throws InterruptedException {
         // ninguém inscrito: a mensagem se perde (Pub/Sub não armazena)
-        given().contentType(JSON).body(MENSAGEM).when().post("/api/pubsub/mensagens").then()
+        given().contentType(JSON).body(MENSAGEM).when().post("/v1/pubsub/mensagens").then()
                 .statusCode(200)
                 .body("dados.receptores", equalTo(0));
 
@@ -45,7 +45,7 @@ class PubSubResourceTest {
             int receptores = 0;
             for (int tentativa = 0; tentativa < 50 && receptores == 0; tentativa++) {
                 Thread.sleep(100);
-                receptores = given().contentType(JSON).body(MENSAGEM).when().post("/api/pubsub/mensagens")
+                receptores = given().contentType(JSON).body(MENSAGEM).when().post("/v1/pubsub/mensagens")
                         .then().statusCode(200).extract().path("dados.receptores");
             }
             assertEquals(1, receptores);

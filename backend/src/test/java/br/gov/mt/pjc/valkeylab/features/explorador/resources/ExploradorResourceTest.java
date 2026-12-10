@@ -18,7 +18,7 @@ class ExploradorResourceTest {
 
     @BeforeEach
     void limpar() {
-        given().when().delete("/api/sistema/dados").then().statusCode(200);
+        given().when().delete("/v1/sistema/dados").then().statusCode(200);
     }
 
     @Test
@@ -31,30 +31,30 @@ class ExploradorResourceTest {
 
         given().contentType(JSON).body("""
                 {"comando": "FLUSHALL"}
-                """).when().post("/api/explorador/console").then().statusCode(400);
+                """).when().post("/v1/explorador/console").then().statusCode(400);
         given().contentType(JSON).body("""
                 {"comando": "SUBSCRIBE canal"}
-                """).when().post("/api/explorador/console").then().statusCode(400);
+                """).when().post("/v1/explorador/console").then().statusCode(400);
 
-        given().when().get("/api/explorador/chaves?padrao=lab:*").then()
+        given().when().get("/v1/explorador/chaves?padrao=lab:*").then()
                 .statusCode(200)
                 .body("dados.chave", contains("lab:lista", "lab:teste"))
                 .body("dados.tipo", contains("list", "string"));
 
-        given().when().get("/api/explorador/valor?chave=lab:lista").then()
+        given().when().get("/v1/explorador/valor?chave=lab:lista").then()
                 .statusCode(200)
                 .body("dados.tipo", equalTo("list"))
                 .body("dados.ttl", equalTo(-1))
                 .body("dados.valor", contains("a", "b", "c"))
                 .body("comandos", hasItem("LRANGE lab:lista 0 99"));
 
-        given().when().delete("/api/explorador/chaves?chave=lab:lista").then().statusCode(200).body("dados.removida", equalTo(true));
-        given().when().get("/api/explorador/valor?chave=lab:lista").then().statusCode(404);
+        given().when().delete("/v1/explorador/chaves?chave=lab:lista").then().statusCode(200).body("dados.removida", equalTo(true));
+        given().when().get("/v1/explorador/valor?chave=lab:lista").then().statusCode(404);
         console("GET lab:inexistente").body("dados.resposta", nullValue());
     }
 
     private ValidatableResponse console(String comando) {
         return given().contentType(JSON).body("{\"comando\": \"" + comando + "\"}")
-                .when().post("/api/explorador/console").then().statusCode(200);
+                .when().post("/v1/explorador/console").then().statusCode(200);
     }
 }

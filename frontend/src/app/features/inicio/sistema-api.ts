@@ -5,7 +5,7 @@ import { Exemplos, InfoServidor, Limpeza, Ping, Resultado } from '../../core/api
 @Service()
 export class SistemaApi {
   private readonly http = inject(HttpClient);
-  private readonly base = '/api/sistema';
+  private readonly base = '/v1/sistema';
 
   info() {
     return this.http.get<Resultado<InfoServidor>>(`${this.base}/info`);

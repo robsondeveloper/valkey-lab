@@ -14,7 +14,7 @@ export class PubsubApi {
   private readonly http = inject(HttpClient);
 
   publicar(canal: string, autor: string, texto: string) {
-    return this.http.post<Resultado<Publicacao>>('/api/pubsub/mensagens', {
+    return this.http.post<Resultado<Publicacao>>('/v1/pubsub/mensagens', {
       canal,
       autor,
       texto,
@@ -22,7 +22,7 @@ export class PubsubApi {
   }
 
   canais() {
-    return this.http.get<Resultado<Canal[]>>('/api/pubsub/canais');
+    return this.http.get<Resultado<Canal[]>>('/v1/pubsub/canais');
   }
 
   /**
@@ -34,7 +34,7 @@ export class PubsubApi {
     aoReceber: (mensagem: MensagemChat) => void,
     aoMudarEstado: (estado: EstadoAssinatura) => void,
   ): Assinatura {
-    const fonte = new EventSource(`/api/pubsub/canais/${encodeURIComponent(canal)}/mensagens`);
+    const fonte = new EventSource(`/v1/pubsub/canais/${encodeURIComponent(canal)}/mensagens`);
     aoMudarEstado('conectando');
     fonte.onopen = () => aoMudarEstado('inscrito');
     fonte.onmessage = (evento: MessageEvent<string>) => {

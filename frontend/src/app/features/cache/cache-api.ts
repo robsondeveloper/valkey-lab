@@ -6,7 +6,7 @@ import { SILENCIOSO } from '../../core/terminal/terminal-interceptor';
 @Service()
 export class CacheApi {
   private readonly http = inject(HttpClient);
-  private readonly base = '/api/cache';
+  private readonly base = '/v1/cache';
 
   cidades() {
     return this.http.get<Cidade[]>(`${this.base}/cidades`);

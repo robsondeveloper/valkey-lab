@@ -11,7 +11,7 @@ import {
 @Service()
 export class ConjuntosApi {
   private readonly http = inject(HttpClient);
-  private readonly base = '/api/conjuntos';
+  private readonly base = '/v1/conjuntos';
 
   cursos() {
     return this.http.get<Resultado<Curso[]>>(`${this.base}/cursos`);

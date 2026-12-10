@@ -49,7 +49,7 @@ docker compose up -d --build
 | Serviço | Endereço | Porta padrão evitada |
 |---|---|---|
 | Frontend | http://localhost:24200 | 4200 |
-| Backend (API) | http://localhost:28080/api | 8080 |
+| Backend (API) | http://localhost:28080/v1 | 8080 |
 | Swagger UI | http://localhost:28080/q/swagger-ui | — |
 | Health check | http://localhost:28080/q/health | — |
 | Valkey | `localhost:26379` | 6379 |
@@ -154,7 +154,7 @@ docker run --rm --network valkey-lab_default -v "$PWD/backend:/src:ro" \
 ```bash
 cd frontend
 npm install
-npm start                 # http://localhost:24201 — /api é encaminhado para localhost:28080
+npm start                 # http://localhost:24201 — /v1 é encaminhado para localhost:28080
 ```
 
 ## Configuração do Valkey

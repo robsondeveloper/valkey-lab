@@ -16,16 +16,16 @@ class CarrinhoResourceTest {
 
     @BeforeEach
     void limpar() {
-        given().when().delete("/api/sistema/dados").then().statusCode(200);
+        given().when().delete("/v1/sistema/dados").then().statusCode(200);
     }
 
     @Test
     void deveManterCarrinhoEmHash() {
-        given().when().get("/api/carrinhos/produtos").then().statusCode(200).body("id", hasItem("cafe"));
+        given().when().get("/v1/carrinhos/produtos").then().statusCode(200).body("id", hasItem("cafe"));
 
         given().contentType(JSON).body("""
                 {"produtoId": "cafe", "quantidade": 2}
-                """).when().post("/api/carrinhos/ana/itens").then()
+                """).when().post("/v1/carrinhos/ana/itens").then()
                 .statusCode(200)
                 .body("dados.itens", hasSize(1))
                 .body("dados.quantidadeTotal", equalTo(2))
@@ -35,22 +35,22 @@ class CarrinhoResourceTest {
 
         given().contentType(JSON).body("""
                 {"produtoId": "caneca", "quantidade": 1}
-                """).when().post("/api/carrinhos/ana/itens").then().statusCode(200).body("dados.itens", hasSize(2));
+                """).when().post("/v1/carrinhos/ana/itens").then().statusCode(200).body("dados.itens", hasSize(2));
 
         // tirar todas as unidades remove o campo (HDEL)
         given().contentType(JSON).body("""
                 {"produtoId": "cafe", "quantidade": -2}
-                """).when().post("/api/carrinhos/ana/itens").then()
+                """).when().post("/v1/carrinhos/ana/itens").then()
                 .statusCode(200)
                 .body("dados.itens", hasSize(1))
                 .body("comandos", hasItem("HDEL lab:carrinho:ana cafe"));
 
-        given().when().delete("/api/carrinhos/ana/itens/caneca").then().statusCode(200).body("dados.itens", hasSize(0));
+        given().when().delete("/v1/carrinhos/ana/itens/caneca").then().statusCode(200).body("dados.itens", hasSize(0));
 
         given().contentType(JSON).body("""
                 {"produtoId": "inexistente", "quantidade": 1}
-                """).when().post("/api/carrinhos/ana/itens").then().statusCode(404);
+                """).when().post("/v1/carrinhos/ana/itens").then().statusCode(404);
 
-        given().when().get("/api/carrinhos/ana").then().statusCode(200).body("dados.ttlRestante", equalTo(-2));
+        given().when().get("/v1/carrinhos/ana").then().statusCode(200).body("dados.ttlRestante", equalTo(-2));
     }
 }

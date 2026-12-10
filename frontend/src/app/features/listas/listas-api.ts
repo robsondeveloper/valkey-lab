@@ -5,7 +5,7 @@ import { Fila, Limpeza, Resultado, Tarefa } from '../../core/api/modelos';
 @Service()
 export class ListasApi {
   private readonly http = inject(HttpClient);
-  private readonly base = '/api/filas';
+  private readonly base = '/v1/filas';
 
   fila() {
     return this.http.get<Resultado<Fila>>(this.base);

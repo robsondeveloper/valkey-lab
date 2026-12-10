@@ -19,22 +19,22 @@ class RateLimitResourceTest {
 
     @BeforeEach
     void limpar() {
-        given().when().delete("/api/sistema/dados").then().statusCode(200);
+        given().when().delete("/v1/sistema/dados").then().statusCode(200);
     }
 
     @Test
     void deveBloquearQuandoExcedeOLimiteDaJanela() {
-        given().contentType(JSON).body(REQUISICAO).when().post("/api/rate-limit/requisicoes").then()
+        given().contentType(JSON).body(REQUISICAO).when().post("/v1/rate-limit/requisicoes").then()
                 .statusCode(200)
                 .body("dados.permitido", equalTo(true))
                 .body("dados.restantes", equalTo(1))
                 .body("comandos", contains("INCR lab:ratelimit:ana", "EXPIRE lab:ratelimit:ana 30 NX", "TTL lab:ratelimit:ana"));
 
-        given().contentType(JSON).body(REQUISICAO).when().post("/api/rate-limit/requisicoes").then()
+        given().contentType(JSON).body(REQUISICAO).when().post("/v1/rate-limit/requisicoes").then()
                 .statusCode(200)
                 .body("dados.contagem", equalTo(2));
 
-        given().contentType(JSON).body(REQUISICAO).when().post("/api/rate-limit/requisicoes").then()
+        given().contentType(JSON).body(REQUISICAO).when().post("/v1/rate-limit/requisicoes").then()
                 .statusCode(429)
                 .body("dados.permitido", equalTo(false))
                 .body("dados.restantes", equalTo(0))
@@ -42,6 +42,6 @@ class RateLimitResourceTest {
 
         given().contentType(JSON).body("""
                 {"usuario": "ana", "limite": 0, "janelaSegundos": 30}
-                """).when().post("/api/rate-limit/requisicoes").then().statusCode(400);
+                """).when().post("/v1/rate-limit/requisicoes").then().statusCode(400);
     }
 }

@@ -5,7 +5,7 @@ import { Carrinho, Produto, Remocao, Resultado } from '../../core/api/modelos';
 @Service()
 export class HashesApi {
   private readonly http = inject(HttpClient);
-  private readonly base = '/api/carrinhos';
+  private readonly base = '/v1/carrinhos';
 
   produtos() {
     return this.http.get<Produto[]>(`${this.base}/produtos`);

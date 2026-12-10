@@ -23,7 +23,7 @@ export class ServidorStatus {
 
   verificar(): void {
     this.http
-      .get<Resultado<Ping>>('/api/sistema/ping', {
+      .get<Resultado<Ping>>('/v1/sistema/ping', {
         context: new HttpContext().set(SILENCIOSO, true),
       })
       .subscribe({

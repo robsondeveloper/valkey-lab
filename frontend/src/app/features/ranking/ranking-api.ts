@@ -5,7 +5,7 @@ import { JogadorRanking, Ranking, Remocao, Resultado } from '../../core/api/mode
 @Service()
 export class RankingApi {
   private readonly http = inject(HttpClient);
-  private readonly base = '/api/ranking';
+  private readonly base = '/v1/ranking';
 
   ranking(top: number) {
     return this.http.get<Resultado<Ranking>>(this.base, { params: { top } });

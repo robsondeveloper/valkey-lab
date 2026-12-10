@@ -14,31 +14,31 @@ class ContadorResourceTest {
 
     @BeforeEach
     void limpar() {
-        given().when().delete("/api/sistema/dados").then().statusCode(200);
+        given().when().delete("/v1/sistema/dados").then().statusCode(200);
     }
 
     @Test
     void deveIncrementarEDecrementarAtomicamente() {
-        given().when().post("/api/contadores/visitas/incrementar").then()
+        given().when().post("/v1/contadores/visitas/incrementar").then()
                 .statusCode(200)
                 .body("dados.valor", equalTo(1))
                 .body("comandos", contains("INCR lab:contador:visitas"));
 
-        given().when().post("/api/contadores/visitas/incrementar?passo=10").then()
+        given().when().post("/v1/contadores/visitas/incrementar?passo=10").then()
                 .statusCode(200)
                 .body("dados.valor", equalTo(11))
                 .body("comandos", contains("INCRBY lab:contador:visitas 10"));
 
-        given().when().post("/api/contadores/visitas/decrementar").then()
+        given().when().post("/v1/contadores/visitas/decrementar").then()
                 .statusCode(200)
                 .body("dados.valor", equalTo(10));
 
-        given().when().get("/api/contadores").then()
+        given().when().get("/v1/contadores").then()
                 .statusCode(200)
                 .body("dados", hasSize(1))
                 .body("dados[0].nome", equalTo("visitas"));
 
-        given().when().delete("/api/contadores/visitas").then().statusCode(200).body("dados.removida", equalTo(true));
-        given().when().post("/api/contadores/NOME_INVALIDO/incrementar").then().statusCode(400);
+        given().when().delete("/v1/contadores/visitas").then().statusCode(200).body("dados.removida", equalTo(true));
+        given().when().post("/v1/contadores/NOME_INVALIDO/incrementar").then().statusCode(400);
     }
 }

@@ -87,7 +87,7 @@ export class PubsubPage {
     );
     this.terminal.registrar({
       metodo: 'GET',
-      url: `/api/pubsub/canais/${canal}/mensagens`,
+      url: `/v1/pubsub/canais/${canal}/mensagens`,
       status: null,
       comandos: [`SUBSCRIBE lab:chat:${canal}`],
       duracaoMs: null,
@@ -105,7 +105,7 @@ export class PubsubPage {
     if (registrar) {
       this.terminal.registrar({
         metodo: 'GET',
-        url: `/api/pubsub/canais/${canal}/mensagens (fechada)`,
+        url: `/v1/pubsub/canais/${canal}/mensagens (fechada)`,
         status: null,
         comandos: [`UNSUBSCRIBE lab:chat:${canal}`],
         duracaoMs: null,

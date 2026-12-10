@@ -18,15 +18,15 @@ class CacheResourceTest {
 
     @BeforeEach
     void limpar() {
-        given().when().delete("/api/sistema/dados").then().statusCode(200);
+        given().when().delete("/v1/sistema/dados").then().statusCode(200);
     }
 
     @Test
     void deveAplicarCacheAsideComTtl() {
-        given().when().get("/api/cache/cidades").then().statusCode(200).body("id", hasItem("cuiaba"));
+        given().when().get("/v1/cache/cidades").then().statusCode(200).body("id", hasItem("cuiaba"));
 
         // 1ª leitura: cache miss → busca na fonte lenta e grava com SET ... EX
-        given().when().get("/api/cache/clima/cuiaba?ttl=30").then()
+        given().when().get("/v1/cache/clima/cuiaba?ttl=30").then()
                 .statusCode(200)
                 .body("dados.origem", equalTo("FONTE"))
                 .body("dados.chave", equalTo("lab:cache:clima:cuiaba"))
@@ -34,19 +34,19 @@ class CacheResourceTest {
                 .body("duracaoMs", greaterThan(250f));
 
         // 2ª leitura: cache hit
-        given().when().get("/api/cache/clima/cuiaba?ttl=30").then()
+        given().when().get("/v1/cache/clima/cuiaba?ttl=30").then()
                 .statusCode(200)
                 .body("dados.origem", equalTo("CACHE"))
                 .body("dados.ttlRestante", lessThanOrEqualTo(30))
                 .body("comandos", contains("GET lab:cache:clima:cuiaba", "TTL lab:cache:clima:cuiaba"));
 
-        given().when().get("/api/cache/clima").then().statusCode(200).body("dados", hasSize(1));
+        given().when().get("/v1/cache/clima").then().statusCode(200).body("dados", hasSize(1));
 
-        given().when().delete("/api/cache/clima/cuiaba").then()
+        given().when().delete("/v1/cache/clima/cuiaba").then()
                 .statusCode(200)
                 .body("dados.removida", equalTo(true));
 
-        given().when().get("/api/cache/clima/xyz").then().statusCode(404).body("mensagem", startsWith("Cidade não encontrada"));
-        given().when().get("/api/cache/clima/cuiaba?ttl=1").then().statusCode(400);
+        given().when().get("/v1/cache/clima/xyz").then().statusCode(404).body("mensagem", startsWith("Cidade não encontrada"));
+        given().when().get("/v1/cache/clima/cuiaba?ttl=1").then().statusCode(400);
     }
 }

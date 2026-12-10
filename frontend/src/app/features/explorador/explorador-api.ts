@@ -5,7 +5,7 @@ import { Chave, Console, Remocao, Resultado, ValorChave } from '../../core/api/m
 @Service()
 export class ExploradorApi {
   private readonly http = inject(HttpClient);
-  private readonly base = '/api/explorador';
+  private readonly base = '/v1/explorador';
 
   chaves(padrao: string, limite: number) {
     return this.http.get<Resultado<Chave[]>>(`${this.base}/chaves`, {

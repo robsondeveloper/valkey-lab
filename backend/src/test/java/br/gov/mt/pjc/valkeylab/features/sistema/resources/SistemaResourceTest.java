@@ -15,29 +15,29 @@ class SistemaResourceTest {
 
     @BeforeEach
     void limpar() {
-        given().when().delete("/api/sistema/dados").then().statusCode(200);
+        given().when().delete("/v1/sistema/dados").then().statusCode(200);
     }
 
     @Test
     void devePopularELimparOLaboratorio() {
-        given().when().get("/api/sistema/ping").then()
+        given().when().get("/v1/sistema/ping").then()
                 .statusCode(200)
                 .body("dados.resposta", equalTo("PONG"))
                 .body("comandos", contains("PING"));
 
-        given().when().post("/api/sistema/exemplos").then()
+        given().when().post("/v1/sistema/exemplos").then()
                 .statusCode(200)
                 .body("dados.chavesCriadas", equalTo(10));
 
-        given().when().get("/api/sistema/info").then()
+        given().when().get("/v1/sistema/info").then()
                 .statusCode(200)
                 .body("dados.versao", notNullValue())
                 .body("dados.chavesLab", equalTo(10));
 
-        given().when().delete("/api/sistema/dados").then()
+        given().when().delete("/v1/sistema/dados").then()
                 .statusCode(200)
                 .body("dados.chavesRemovidas", greaterThan(9));
 
-        given().when().get("/api/sistema/info").then().statusCode(200).body("dados.chavesLab", equalTo(0));
+        given().when().get("/v1/sistema/info").then().statusCode(200).body("dados.chavesLab", equalTo(0));
     }
 }

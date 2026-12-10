@@ -34,7 +34,7 @@ function temEnvelope(corpo: unknown): corpo is ComEnvelope {
  * precisa lembrar de alimentar o terminal manualmente.
  */
 export const terminalInterceptor: HttpInterceptorFn = (req, next) => {
-  if (req.context.get(SILENCIOSO) || !req.url.startsWith('/api')) {
+  if (req.context.get(SILENCIOSO) || !req.url.startsWith('/v1')) {
     return next(req);
   }
   const terminal = inject(TerminalStore);

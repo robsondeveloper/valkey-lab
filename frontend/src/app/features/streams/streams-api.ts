@@ -13,7 +13,7 @@ import {
 @Service()
 export class StreamsApi {
   private readonly http = inject(HttpClient);
-  private readonly base = '/api/streams';
+  private readonly base = '/v1/streams';
 
   produzir(cliente: string, produto: string, valor: number) {
     return this.http.post<Resultado<EventoStream>>(`${this.base}/eventos`, {

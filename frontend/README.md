@@ -8,7 +8,7 @@ Valkey; o terminal no rodapé mostra os comandos que o backend enviou ao Valkey 
 
 ```bash
 npm ci
-npm start            # http://localhost:24201 — /api é encaminhado para http://localhost:28080
+npm start            # http://localhost:24201 — /v1 é encaminhado para http://localhost:28080
 npx ng build         # build de produção em dist/valkey-lab-frontend/browser
 npx ng test --watch=false
 ```
@@ -22,7 +22,7 @@ docker build -t valkey-lab-frontend .
 ```
 
 A imagem final é `nginxinc/nginx-unprivileged` (usuário não-root), escuta na porta **24200** e
-encaminha `/api/**` para `http://backend:28080` — o serviço do backend no compose deve se chamar
+encaminha `/v1/**` para `http://backend:28080` — o serviço do backend no compose deve se chamar
 `backend`. O proxy desliga o buffer para o Server-Sent Events da página de Pub/Sub.
 
 ## Organização
