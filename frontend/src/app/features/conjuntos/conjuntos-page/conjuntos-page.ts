@@ -41,7 +41,7 @@ export class ConjuntosPage {
 
   protected readonly cursos = signal<Curso[]>([]);
   protected readonly erro = signal<string | null>(null);
-  protected readonly retorno = signal<MembroConjunto & { acao: 'SADD' | 'SREM' } | null>(null);
+  protected readonly retorno = signal<(MembroConjunto & { acao: 'SADD' | 'SREM' }) | null>(null);
 
   protected readonly inscricao = signal({ curso: 'java', aluno: '' });
   protected readonly inscricaoForm = form(this.inscricao, (i) => {
@@ -79,14 +79,42 @@ export class ConjuntosPage {
   });
 
   protected readonly comandos: ComandoDoc[] = [
-    { comando: 'SADD chave membro', complexidade: 'O(1)', descricao: 'Adiciona; devolve 0 se o membro já existia (sem duplicatas).' },
-    { comando: 'SREM chave membro', complexidade: 'O(1)', descricao: 'Remove; devolve 0 se não existia.' },
-    { comando: 'SMEMBERS chave', complexidade: 'O(N)', descricao: 'Todos os membros, em ordem não garantida.' },
+    {
+      comando: 'SADD chave membro',
+      complexidade: 'O(1)',
+      descricao: 'Adiciona; devolve 0 se o membro já existia (sem duplicatas).',
+    },
+    {
+      comando: 'SREM chave membro',
+      complexidade: 'O(1)',
+      descricao: 'Remove; devolve 0 se não existia.',
+    },
+    {
+      comando: 'SMEMBERS chave',
+      complexidade: 'O(N)',
+      descricao: 'Todos os membros, em ordem não garantida.',
+    },
     { comando: 'SCARD chave', complexidade: 'O(1)', descricao: 'Quantidade de membros.' },
-    { comando: 'SISMEMBER chave membro', complexidade: 'O(1)', descricao: 'Pertence ou não? Resposta instantânea.' },
-    { comando: 'SINTER a b', complexidade: 'O(N·M)', descricao: 'Membros presentes em todos (N = menor conjunto, M = nº de conjuntos).' },
-    { comando: 'SUNION a b', complexidade: 'O(N)', descricao: 'Membros de qualquer um (N = total de membros).' },
-    { comando: 'SDIFF a b', complexidade: 'O(N)', descricao: 'Membros do primeiro que não estão nos demais.' },
+    {
+      comando: 'SISMEMBER chave membro',
+      complexidade: 'O(1)',
+      descricao: 'Pertence ou não? Resposta instantânea.',
+    },
+    {
+      comando: 'SINTER a b',
+      complexidade: 'O(N·M)',
+      descricao: 'Membros presentes em todos (N = menor conjunto, M = nº de conjuntos).',
+    },
+    {
+      comando: 'SUNION a b',
+      complexidade: 'O(N)',
+      descricao: 'Membros de qualquer um (N = total de membros).',
+    },
+    {
+      comando: 'SDIFF a b',
+      complexidade: 'O(N)',
+      descricao: 'Membros do primeiro que não estão nos demais.',
+    },
   ];
 
   constructor() {

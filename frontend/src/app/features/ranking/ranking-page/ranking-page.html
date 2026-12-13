@@ -11,7 +11,9 @@
     <div class="callout">
       <strong>Experimente</strong>
       <ol>
-        <li>Dê pontos a um jogador novo: <code>ZINCRBY</code> cria o membro já na posição certa.</li>
+        <li>
+          Dê pontos a um jogador novo: <code>ZINCRBY</code> cria o membro já na posição certa.
+        </li>
         <li>Use +50 num jogador do meio e veja-o subir no placar.</li>
         <li>Consulte uma faixa de pontos (ex.: 100 a 300).</li>
       </ol>
@@ -22,7 +24,14 @@
       <form class="formulario" (submit)="pontuar($event)" novalidate>
         <label class="campo campo--largo">
           <span>Jogador</span>
-          <input type="text" placeholder="ana" [formField]="pontuacaoForm.jogador" [attr.aria-invalid]="pontuacaoForm.jogador().touched() && pontuacaoForm.jogador().invalid()" />
+          <input
+            type="text"
+            placeholder="ana"
+            [formField]="pontuacaoForm.jogador"
+            [attr.aria-invalid]="
+              pontuacaoForm.jogador().touched() && pontuacaoForm.jogador().invalid()
+            "
+          />
         </label>
         <label class="campo campo--curto">
           <span>Pontos</span>
@@ -42,7 +51,10 @@
         @if (ultimaPontuacao(); as u) {
           <p class="ok-msg">
             {{ u.jogador }} agora tem <strong>{{ u.pontos | number }}</strong> pontos
-            @if (u.posicao !== null) { e está em <strong>{{ u.posicao }}º</strong> lugar }.
+            @if (u.posicao !== null) {
+              e está em <strong>{{ u.posicao }}º</strong> lugar
+            }
+            .
           </p>
         }
       </div>
@@ -69,7 +81,10 @@
       @if (ranking()?.jogadores?.length) {
         <ol class="placar">
           @for (j of ranking()!.jogadores; track j.jogador) {
-            <li [class.placar--destaque]="destaque() === j.jogador" [class.placar--lider]="j.posicao === 1">
+            <li
+              [class.placar--destaque]="destaque() === j.jogador"
+              [class.placar--lider]="j.posicao === 1"
+            >
               <span class="placar__pos">{{ j.posicao }}</span>
               <span class="placar__nome">{{ j.jogador }}</span>
               <span class="placar__barra" aria-hidden="true">
@@ -77,16 +92,46 @@
               </span>
               <span class="placar__pontos">{{ j.pontos | number }}</span>
               <span class="placar__acoes">
-                <button type="button" class="botao botao--mini" (click)="somar(j.jogador, 10)" [attr.aria-label]="'Dar 10 pontos a ' + j.jogador">+10</button>
-                <button type="button" class="botao botao--mini" (click)="somar(j.jogador, 50)" [attr.aria-label]="'Dar 50 pontos a ' + j.jogador">+50</button>
-                <button type="button" class="botao botao--mini" (click)="somar(j.jogador, -10)" [attr.aria-label]="'Tirar 10 pontos de ' + j.jogador">−10</button>
-                <button type="button" class="botao-icone" (click)="remover(j.jogador)" [attr.aria-label]="'Remover ' + j.jogador">×</button>
+                <button
+                  type="button"
+                  class="botao botao--mini"
+                  (click)="somar(j.jogador, 10)"
+                  [attr.aria-label]="'Dar 10 pontos a ' + j.jogador"
+                >
+                  +10
+                </button>
+                <button
+                  type="button"
+                  class="botao botao--mini"
+                  (click)="somar(j.jogador, 50)"
+                  [attr.aria-label]="'Dar 50 pontos a ' + j.jogador"
+                >
+                  +50
+                </button>
+                <button
+                  type="button"
+                  class="botao botao--mini"
+                  (click)="somar(j.jogador, -10)"
+                  [attr.aria-label]="'Tirar 10 pontos de ' + j.jogador"
+                >
+                  −10
+                </button>
+                <button
+                  type="button"
+                  class="botao-icone"
+                  (click)="remover(j.jogador)"
+                  [attr.aria-label]="'Remover ' + j.jogador"
+                >
+                  ×
+                </button>
               </span>
             </li>
           }
         </ol>
       } @else {
-        <p class="vazio">Placar vazio. Pontue alguém acima ou use "Popular dados de exemplo" no Início.</p>
+        <p class="vazio">
+          Placar vazio. Pontue alguém acima ou use "Popular dados de exemplo" no Início.
+        </p>
       }
     </section>
 
@@ -102,7 +147,9 @@
         </form>
         <div aria-live="polite">
           @if (encontrado(); as e) {
-            <p class="ok-msg">{{ e.jogador }}: {{ e.pontos | number }} pontos · {{ e.posicao }}º lugar</p>
+            <p class="ok-msg">
+              {{ e.jogador }}: {{ e.pontos | number }} pontos · {{ e.posicao }}º lugar
+            </p>
           }
           @if (naoEncontrado(); as texto) {
             <p class="aviso-msg">{{ texto }}</p>
@@ -130,7 +177,9 @@
           @if (lista.length) {
             <ul class="faixa">
               @for (j of lista; track j.jogador) {
-                <li><span>{{ j.jogador }}</span><span class="mono">{{ j.pontos | number }}</span></li>
+                <li>
+                  <span>{{ j.jogador }}</span><span class="mono">{{ j.pontos | number }}</span>
+                </li>
               }
             </ul>
             <p class="painel__nota">Ordem crescente de score: é a ordem natural do sorted set.</p>

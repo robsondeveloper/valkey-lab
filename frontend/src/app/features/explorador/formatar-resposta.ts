@@ -38,5 +38,7 @@ function formatar(valor: unknown, recuo: string): string[] {
 /** Coloca o prefixo na primeira linha e alinha as linhas seguintes (respostas aninhadas). */
 function prefixar(prefixo: string, linhas: string[], recuo: string): string[] {
   const espacos = ' '.repeat(prefixo.length);
-  return linhas.map((linha, i) => (i === 0 ? `${recuo}${prefixo}${linha}` : `${recuo}${espacos}${linha}`));
+  return linhas.map((linha, i) =>
+    i === 0 ? `${recuo}${prefixo}${linha}` : `${recuo}${espacos}${linha}`,
+  );
 }

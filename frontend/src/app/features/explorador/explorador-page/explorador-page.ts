@@ -1,4 +1,12 @@
-import { Component, ElementRef, afterRenderEffect, computed, inject, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  afterRenderEffect,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormField, form, max, min, required, submit } from '@angular/forms/signals';
 import { firstValueFrom } from 'rxjs';
@@ -81,12 +89,36 @@ export class ExploradorPage {
   protected readonly formatarTtl = formatarTtl;
 
   protected readonly comandos: ComandoDoc[] = [
-    { comando: 'SCAN cursor MATCH p COUNT n', complexidade: 'O(1)/chamada', descricao: 'Itera o keyspace em lotes; repete até o cursor voltar a 0.' },
-    { comando: 'TYPE chave', complexidade: 'O(1)', descricao: 'Tipo do valor: string, hash, list, set, zset, stream.' },
-    { comando: 'TTL chave', complexidade: 'O(1)', descricao: 'Tempo de vida restante em segundos.' },
-    { comando: 'GET / HGETALL / LRANGE / SMEMBERS / ZRANGE / XRANGE', complexidade: 'O(1) a O(N)', descricao: 'Leitura adequada a cada tipo.' },
-    { comando: 'DEL chave', complexidade: 'O(N)', descricao: 'Remove; N = elementos de uma coleção.' },
-    { comando: 'UNLINK chave', complexidade: 'O(1)', descricao: 'Remove em segundo plano — melhor para chaves enormes.' },
+    {
+      comando: 'SCAN cursor MATCH p COUNT n',
+      complexidade: 'O(1)/chamada',
+      descricao: 'Itera o keyspace em lotes; repete até o cursor voltar a 0.',
+    },
+    {
+      comando: 'TYPE chave',
+      complexidade: 'O(1)',
+      descricao: 'Tipo do valor: string, hash, list, set, zset, stream.',
+    },
+    {
+      comando: 'TTL chave',
+      complexidade: 'O(1)',
+      descricao: 'Tempo de vida restante em segundos.',
+    },
+    {
+      comando: 'GET / HGETALL / LRANGE / SMEMBERS / ZRANGE / XRANGE',
+      complexidade: 'O(1) a O(N)',
+      descricao: 'Leitura adequada a cada tipo.',
+    },
+    {
+      comando: 'DEL chave',
+      complexidade: 'O(N)',
+      descricao: 'Remove; N = elementos de uma coleção.',
+    },
+    {
+      comando: 'UNLINK chave',
+      complexidade: 'O(1)',
+      descricao: 'Remove em segundo plano — melhor para chaves enormes.',
+    },
   ];
 
   constructor() {

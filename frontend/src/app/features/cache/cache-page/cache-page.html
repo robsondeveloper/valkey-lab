@@ -69,14 +69,18 @@
       @if (ultimo(); as u) {
         <div class="resultado__placar" [attr.data-origem]="u.resultado.origem">
           <span class="resultado__selo">
-            {{ u.resultado.origem === 'CACHE' ? 'HIT · veio do Valkey' : 'MISS · veio da fonte lenta' }}
+            {{
+              u.resultado.origem === 'CACHE' ? 'HIT · veio do Valkey' : 'MISS · veio da fonte lenta'
+            }}
           </span>
           <span class="resultado__tempo">{{ formatarDuracao(u.duracaoMs) }}</span>
         </div>
         <div class="clima">
           <div>
             <p class="clima__cidade">{{ u.resultado.clima.cidade }}</p>
-            <p class="clima__condicao">{{ u.resultado.clima.condicao }} · umidade {{ u.resultado.clima.umidade }}%</p>
+            <p class="clima__condicao">
+              {{ u.resultado.clima.condicao }} · umidade {{ u.resultado.clima.umidade }}%
+            </p>
           </div>
           <p class="clima__temp">{{ u.resultado.clima.temperatura }}°C</p>
         </div>
@@ -103,18 +107,27 @@
           <ul class="historico">
             @for (c of historico(); track c.id) {
               <li>
-                <span class="badge" [class.badge--ok]="c.origem === 'CACHE'" [class.badge--alerta]="c.origem === 'FONTE'">
+                <span
+                  class="badge"
+                  [class.badge--ok]="c.origem === 'CACHE'"
+                  [class.badge--alerta]="c.origem === 'FONTE'"
+                >
                   {{ c.origem === 'CACHE' ? 'HIT' : 'MISS' }}
                 </span>
                 <span class="historico__cidade">{{ c.cidade }}</span>
                 <span class="barra" aria-hidden="true">
-                  <span [attr.data-faixa]="faixaLatencia(c.duracaoMs)" [style.width.%]="larguraLatencia(c.duracaoMs)"></span>
+                  <span
+                    [attr.data-faixa]="faixaLatencia(c.duracaoMs)"
+                    [style.width.%]="larguraLatencia(c.duracaoMs)"
+                  ></span>
                 </span>
                 <span class="historico__ms">{{ formatarDuracao(c.duracaoMs) }}</span>
               </li>
             }
           </ul>
-          <p class="painel__nota">Escala logarítmica: cada marca é 10× mais lenta que a anterior.</p>
+          <p class="painel__nota">
+            Escala logarítmica: cada marca é 10× mais lenta que a anterior.
+          </p>
         } @else {
           <p class="vazio">As consultas aparecem aqui para comparar HIT e MISS.</p>
         }
@@ -123,22 +136,32 @@
       <section class="painel" aria-labelledby="titulo-em-cache">
         <div class="painel__topo">
           <h2 class="painel__titulo" id="titulo-em-cache">Em cache agora</h2>
-          <button type="button" class="botao botao--mini" (click)="atualizarEntradas()">Atualizar</button>
+          <button type="button" class="botao botao--mini" (click)="atualizarEntradas()">
+            Atualizar
+          </button>
         </div>
         @if (entradasVivas().length) {
           <ul class="entradas">
             @for (e of entradasVivas(); track e.chave) {
               <li [class.entradas--expirada]="e.restante === 0">
                 <span class="chave">{{ e.chave }}</span>
-                <span class="entradas__ttl mono">{{ e.restante === 0 ? 'expirou' : formatarTtl(e.restante) }}</span>
-                <button type="button" class="botao botao--mini botao--perigo" (click)="invalidar(e.cidadeId)">
+                <span class="entradas__ttl mono">{{
+                  e.restante === 0 ? 'expirou' : formatarTtl(e.restante)
+                }}</span>
+                <button
+                  type="button"
+                  class="botao botao--mini botao--perigo"
+                  (click)="invalidar(e.cidadeId)"
+                >
                   Invalidar
                 </button>
               </li>
             }
           </ul>
         } @else {
-          <p class="vazio">Nenhuma chave de cache. Tudo o que for consultado aparece aqui com o TTL correndo.</p>
+          <p class="vazio">
+            Nenhuma chave de cache. Tudo o que for consultado aparece aqui com o TTL correndo.
+          </p>
         }
       </section>
     </div>
@@ -149,8 +172,8 @@
 
     <h3>String: o tipo mais simples</h3>
     <p>
-      Uma chave aponta para uma sequência de bytes (até 512 MB): texto, número, JSON, até uma imagem.
-      Aqui o valor é o JSON da previsão do tempo.
+      Uma chave aponta para uma sequência de bytes (até 512 MB): texto, número, JSON, até uma
+      imagem. Aqui o valor é o JSON da previsão do tempo.
     </p>
 
     <h3>Padrão cache-aside</h3>
@@ -167,9 +190,9 @@
 
     <h3>TTL e expiração</h3>
     <p>
-      O <code>EX</code> define o tempo de vida. O Valkey remove chaves vencidas de dois jeitos: quando
-      alguém tenta lê-las (expiração passiva) e por amostragem periódica em segundo plano (ativa).
-      Uma chave vencida nunca é devolvida.
+      O <code>EX</code> define o tempo de vida. O Valkey remove chaves vencidas de dois jeitos:
+      quando alguém tenta lê-las (expiração passiva) e por amostragem periódica em segundo plano
+      (ativa). Uma chave vencida nunca é devolvida.
     </p>
 
     <h3>Onde se usa</h3>

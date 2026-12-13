@@ -51,7 +51,9 @@ export class RankingPage {
   protected readonly faixa = signal({ min: 0, max: 500 });
   protected readonly faixaForm = form(this.faixa, (f) => {
     validate(f.max, ({ value, valueOf }) =>
-      value() < valueOf(f.min) ? { kind: 'ordem', message: 'O máximo deve ser ≥ mínimo' } : undefined,
+      value() < valueOf(f.min)
+        ? { kind: 'ordem', message: 'O máximo deve ser ≥ mínimo' }
+        : undefined,
     );
   });
   protected readonly resultadoFaixa = signal<JogadorRanking[] | null>(null);
@@ -61,12 +63,28 @@ export class RankingPage {
   );
 
   protected readonly comandos: ComandoDoc[] = [
-    { comando: 'ZINCRBY chave n membro', complexidade: 'O(log N)', descricao: 'Soma n ao score e reposiciona o membro na ordem.' },
-    { comando: 'ZRANGE chave 0 9 REV WITHSCORES', complexidade: 'O(log N + M)', descricao: 'Top 10 do maior para o menor (forma moderna de ZREVRANGE).' },
-    { comando: 'ZREVRANK chave membro', complexidade: 'O(log N)', descricao: 'Posição contando do maior score (0 = líder).' },
+    {
+      comando: 'ZINCRBY chave n membro',
+      complexidade: 'O(log N)',
+      descricao: 'Soma n ao score e reposiciona o membro na ordem.',
+    },
+    {
+      comando: 'ZRANGE chave 0 9 REV WITHSCORES',
+      complexidade: 'O(log N + M)',
+      descricao: 'Top 10 do maior para o menor (forma moderna de ZREVRANGE).',
+    },
+    {
+      comando: 'ZREVRANK chave membro',
+      complexidade: 'O(log N)',
+      descricao: 'Posição contando do maior score (0 = líder).',
+    },
     { comando: 'ZSCORE chave membro', complexidade: 'O(1)', descricao: 'Score de um membro.' },
     { comando: 'ZCARD chave', complexidade: 'O(1)', descricao: 'Quantidade de membros.' },
-    { comando: 'ZRANGE chave min max BYSCORE', complexidade: 'O(log N + M)', descricao: 'Membros com score dentro de uma faixa.' },
+    {
+      comando: 'ZRANGE chave min max BYSCORE',
+      complexidade: 'O(log N + M)',
+      descricao: 'Membros com score dentro de uma faixa.',
+    },
     { comando: 'ZREM chave membro', complexidade: 'O(log N)', descricao: 'Remove um membro.' },
   ];
 
@@ -124,7 +142,9 @@ export class RankingPage {
         this.encontrado.set(r.dados);
       } catch (e) {
         if (e instanceof HttpErrorResponse && e.status === 404) {
-          this.naoEncontrado.set(`${this.busca().jogador} não está no ranking (ZSCORE devolveu nil).`);
+          this.naoEncontrado.set(
+            `${this.busca().jogador} não está no ranking (ZSCORE devolveu nil).`,
+          );
         } else {
           this.erro.set(mensagemDeErro(e));
         }

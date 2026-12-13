@@ -30,11 +30,27 @@ export class InicioPage {
   protected readonly formatarUptime = formatarUptime;
 
   protected readonly comandos: ComandoDoc[] = [
-    { comando: 'PING', complexidade: 'O(1)', descricao: 'Testa a conexão; o servidor responde PONG.' },
-    { comando: 'INFO [seção]', complexidade: 'O(1)', descricao: 'Estatísticas do servidor: versão, memória, clientes, persistência.' },
+    {
+      comando: 'PING',
+      complexidade: 'O(1)',
+      descricao: 'Testa a conexão; o servidor responde PONG.',
+    },
+    {
+      comando: 'INFO [seção]',
+      complexidade: 'O(1)',
+      descricao: 'Estatísticas do servidor: versão, memória, clientes, persistência.',
+    },
     { comando: 'DBSIZE', complexidade: 'O(1)', descricao: 'Quantidade de chaves no banco atual.' },
-    { comando: 'SCAN cursor MATCH p COUNT n', complexidade: 'O(1) por chamada', descricao: 'Percorre o keyspace aos poucos, sem travar o servidor.' },
-    { comando: 'DEL chave [chave ...]', complexidade: 'O(N)', descricao: 'Remove chaves (N = número de chaves; coleções grandes custam mais).' },
+    {
+      comando: 'SCAN cursor MATCH p COUNT n',
+      complexidade: 'O(1) por chamada',
+      descricao: 'Percorre o keyspace aos poucos, sem travar o servidor.',
+    },
+    {
+      comando: 'DEL chave [chave ...]',
+      complexidade: 'O(N)',
+      descricao: 'Remove chaves (N = número de chaves; coleções grandes custam mais).',
+    },
   ];
 
   constructor() {
@@ -84,7 +100,9 @@ export class InicioPage {
     this.aviso.set(null);
     this.api.limparLaboratorio().subscribe({
       next: (r) => {
-        this.aviso.set(`${r.dados.chavesRemovidas} chaves lab:* removidas. O resto do banco não foi tocado.`);
+        this.aviso.set(
+          `${r.dados.chavesRemovidas} chaves lab:* removidas. O resto do banco não foi tocado.`,
+        );
         this.ocupado.set(false);
         this.carregar();
       },

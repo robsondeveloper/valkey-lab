@@ -12,16 +12,32 @@
       <strong>Experimente</strong>
       <ol>
         <li>Gere alguns pedidos (<code>XADD</code>).</li>
-        <li>Leia com <strong>fat-1</strong> e depois com <strong>fat-2</strong>: cada um recebe pedidos diferentes.</li>
-        <li>Leia com <strong>est-1</strong>: o grupo estoque recebe todos, inclusive os que o faturamento já leu.</li>
-        <li>Veja os pendentes e confirme com ACK. Sem ACK, o evento continua pendente com o consumidor.</li>
+        <li>
+          Leia com <strong>fat-1</strong> e depois com <strong>fat-2</strong>: cada um recebe
+          pedidos diferentes.
+        </li>
+        <li>
+          Leia com <strong>est-1</strong>: o grupo estoque recebe todos, inclusive os que o
+          faturamento já leu.
+        </li>
+        <li>
+          Veja os pendentes e confirme com ACK. Sem ACK, o evento continua pendente com o
+          consumidor.
+        </li>
       </ol>
     </div>
 
     <section class="painel" aria-labelledby="titulo-produzir">
       <div class="painel__topo">
         <h2 class="painel__titulo" id="titulo-produzir">Novo pedido</h2>
-        <button type="button" class="botao botao--mini" (click)="produzirLote()" [disabled]="ocupado()">Gerar 5 pedidos</button>
+        <button
+          type="button"
+          class="botao botao--mini"
+          (click)="produzirLote()"
+          [disabled]="ocupado()"
+        >
+          Gerar 5 pedidos
+        </button>
       </div>
       <form class="formulario" (submit)="produzir($event)" novalidate>
         <label class="campo">
@@ -54,12 +70,24 @@
           O log <span class="fraco mono">XLEN = {{ stream()?.tamanho ?? 0 }}</span>
         </h2>
         <div class="acoes">
-          <button type="button" class="botao botao--mini" (click)="atualizarTudo()">Atualizar</button>
+          <button type="button" class="botao botao--mini" (click)="atualizarTudo()">
+            Atualizar
+          </button>
           @if (confirmandoApagar()) {
-            <button type="button" class="botao botao--mini botao--perigo-cheio" (click)="apagar()">Confirmar DEL</button>
-            <button type="button" class="botao botao--mini botao--fantasma" (click)="confirmandoApagar.set(false)">Cancelar</button>
+            <button type="button" class="botao botao--mini botao--perigo-cheio" (click)="apagar()">
+              Confirmar DEL
+            </button>
+            <button
+              type="button"
+              class="botao botao--mini botao--fantasma"
+              (click)="confirmandoApagar.set(false)"
+            >
+              Cancelar
+            </button>
           } @else {
-            <button type="button" class="botao botao--mini botao--perigo" (click)="apagar()">Apagar stream</button>
+            <button type="button" class="botao botao--mini botao--perigo" (click)="apagar()">
+              Apagar stream
+            </button>
           }
         </div>
       </div>
@@ -78,7 +106,9 @@
             <tbody>
               @for (e of stream()!.eventos; track e.id) {
                 <tr>
-                  <td><code>{{ e.id }}</code></td>
+                  <td>
+                    <code>{{ e.id }}</code>
+                  </td>
                   <td class="mono">{{ e.timestamp | date: 'HH:mm:ss.SSS' }}</td>
                   <td>{{ e.campos['cliente'] }}</td>
                   <td>{{ e.campos['produto'] }}</td>
@@ -88,7 +118,10 @@
             </tbody>
           </table>
         </div>
-        <p class="painel__nota">Mais recentes primeiro (XREVRANGE). O ID é "milissegundos-sequência": ordenado por tempo e único.</p>
+        <p class="painel__nota">
+          Mais recentes primeiro (XREVRANGE). O ID é "milissegundos-sequência": ordenado por tempo e
+          único.
+        </p>
       } @else {
         <p class="vazio">Stream vazio. Gere pedidos acima.</p>
       }
@@ -98,7 +131,9 @@
       @for (g of gruposDemo; track g.nome) {
         <section class="painel grupo" [attr.aria-labelledby]="'grupo-' + g.nome">
           <div class="painel__topo">
-            <h2 class="painel__titulo" [id]="'grupo-' + g.nome">Grupo <code>{{ g.nome }}</code></h2>
+            <h2 class="painel__titulo" [id]="'grupo-' + g.nome">
+              Grupo <code>{{ g.nome }}</code>
+            </h2>
             @if (!gruposExistentes().has(g.nome)) {
               <span class="badge">ainda não criado</span>
             }
@@ -111,15 +146,26 @@
                 <div class="consumidor__topo">
                   <strong class="mono">{{ c }}</strong>
                   <span class="acoes">
-                    <button type="button" class="botao botao--mini botao--tipo" (click)="ler(g.nome, c, 1)">Ler 1</button>
-                    <button type="button" class="botao botao--mini" (click)="ler(g.nome, c, 3)">Ler 3</button>
+                    <button
+                      type="button"
+                      class="botao botao--mini botao--tipo"
+                      (click)="ler(g.nome, c, 1)"
+                    >
+                      Ler 1
+                    </button>
+                    <button type="button" class="botao botao--mini" (click)="ler(g.nome, c, 3)">
+                      Ler 3
+                    </button>
                   </span>
                 </div>
                 @if (leituras()[g.nome + '/' + c]; as lote) {
                   @if (lote.length) {
                     <ul class="lote">
                       @for (e of lote; track e.id) {
-                        <li><code>{{ e.id }}</code> {{ e.campos['cliente'] }} · {{ e.campos['produto'] }}</li>
+                        <li>
+                          <code>{{ e.id }}</code> {{ e.campos['cliente'] }} ·
+                          {{ e.campos['produto'] }}
+                        </li>
                       }
                     </ul>
                   } @else {
@@ -133,7 +179,12 @@
           <div class="pendentes">
             <div class="painel__topo">
               <h3>Pendentes (PEL) · {{ pendentes()[g.nome]?.length ?? 0 }}</h3>
-              <button type="button" class="botao botao--mini" (click)="confirmar(g.nome, idsPendentes(g.nome))" [disabled]="!idsPendentes(g.nome).length">
+              <button
+                type="button"
+                class="botao botao--mini"
+                (click)="confirmar(g.nome, idsPendentes(g.nome))"
+                [disabled]="!idsPendentes(g.nome).length"
+              >
                 ACK em todos
               </button>
             </div>
@@ -151,12 +202,20 @@
                 <tbody>
                   @for (p of pendentes()[g.nome]; track p.id) {
                     <tr>
-                      <td><code>{{ p.id }}</code></td>
+                      <td>
+                        <code>{{ p.id }}</code>
+                      </td>
                       <td class="mono">{{ p.consumidor }}</td>
                       <td class="num">{{ segundos(p.ociosoMs) }}</td>
                       <td class="num">{{ p.entregas }}</td>
                       <td class="num">
-                        <button type="button" class="botao botao--mini" (click)="confirmar(g.nome, [p.id])">XACK</button>
+                        <button
+                          type="button"
+                          class="botao botao--mini"
+                          (click)="confirmar(g.nome, [p.id])"
+                        >
+                          XACK
+                        </button>
                       </td>
                     </tr>
                   }
@@ -172,7 +231,9 @@
 
     <section class="painel" aria-labelledby="titulo-xinfo">
       <div class="painel__topo">
-        <h2 class="painel__titulo" id="titulo-xinfo">Estado dos grupos <span class="fraco mono">XINFO GROUPS</span></h2>
+        <h2 class="painel__titulo" id="titulo-xinfo">
+          Estado dos grupos <span class="fraco mono">XINFO GROUPS</span>
+        </h2>
       </div>
       @if (infoGrupos().length) {
         <div class="rolagem-x">
@@ -192,7 +253,9 @@
                   <td class="mono">{{ g.nome }}</td>
                   <td class="num">{{ g.consumidores }}</td>
                   <td class="num">{{ g.pendentes }}</td>
-                  <td><code>{{ g.ultimoIdEntregue }}</code></td>
+                  <td>
+                    <code>{{ g.ultimoIdEntregue }}</code>
+                  </td>
                   <td class="num">{{ g.lag ?? '—' }}</td>
                 </tr>
               }
@@ -201,7 +264,9 @@
         </div>
         <p class="painel__nota">Lag = eventos do stream que o grupo ainda não recebeu.</p>
       } @else {
-        <p class="vazio">Nenhum grupo. O primeiro "Ler" cria o grupo com XGROUP CREATE … MKSTREAM.</p>
+        <p class="vazio">
+          Nenhum grupo. O primeiro "Ler" cria o grupo com XGROUP CREATE … MKSTREAM.
+        </p>
       }
     </section>
   </div>
@@ -220,11 +285,18 @@
 
     <h3>Grupos de consumidores</h3>
     <ul>
-      <li><strong>Entre grupos:</strong> cada grupo recebe todos os eventos (faturamento e estoque veem tudo).</li>
-      <li><strong>Dentro do grupo:</strong> cada evento vai para um só consumidor — fat-1 e fat-2 dividem a carga.</li>
       <li>
-        <strong>Pendentes:</strong> o evento entregue fica na PEL (<em>pending entries list</em>) até
-        o <code>XACK</code>. Se o consumidor morrer, outro pode assumir com <code>XAUTOCLAIM</code>.
+        <strong>Entre grupos:</strong> cada grupo recebe todos os eventos (faturamento e estoque
+        veem tudo).
+      </li>
+      <li>
+        <strong>Dentro do grupo:</strong> cada evento vai para um só consumidor — fat-1 e fat-2
+        dividem a carga.
+      </li>
+      <li>
+        <strong>Pendentes:</strong> o evento entregue fica na PEL (<em>pending entries list</em>)
+        até o <code>XACK</code>. Se o consumidor morrer, outro pode assumir com
+        <code>XAUTOCLAIM</code>.
       </li>
     </ul>
 

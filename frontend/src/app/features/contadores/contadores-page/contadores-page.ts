@@ -1,7 +1,16 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormField, form, max, min, pattern, required, submit } from '@angular/forms/signals';
-import { Observable, catchError, concatMap, firstValueFrom, map, of, range, throwError } from 'rxjs';
+import {
+  Observable,
+  catchError,
+  concatMap,
+  firstValueFrom,
+  map,
+  of,
+  range,
+  throwError,
+} from 'rxjs';
 import { Contador, RateLimit, Resultado } from '../../../core/api/modelos';
 import { mensagemDeErro } from '../../../core/util/erros';
 import { formatarTtl } from '../../../core/util/formatos';
@@ -61,16 +70,38 @@ export class ContadoresPage {
     const ultima = this.ultima();
     return ultima ? ttlRestante(ultima.dados.ttlRestante, this.ultimaEm(), this.agora()) : null;
   });
-  protected readonly bloqueios = computed(() => this.tentativas().filter((t) => t.status === 429).length);
+  protected readonly bloqueios = computed(
+    () => this.tentativas().filter((t) => t.status === 429).length,
+  );
 
   protected readonly formatarTtl = formatarTtl;
 
   protected readonly comandos: ComandoDoc[] = [
-    { comando: 'INCR chave', complexidade: 'O(1)', descricao: 'Soma 1 e devolve o novo valor. Se a chave não existe, parte de 0.' },
-    { comando: 'INCRBY chave n', complexidade: 'O(1)', descricao: 'Soma n (inteiro de 64 bits com sinal).' },
-    { comando: 'DECR / DECRBY chave n', complexidade: 'O(1)', descricao: 'Subtrai; pode ficar negativo.' },
-    { comando: 'MGET k1 k2 …', complexidade: 'O(N)', descricao: 'Lê vários valores numa só ida ao servidor.' },
-    { comando: 'EXPIRE chave s NX', complexidade: 'O(1)', descricao: 'Define expiração só se a chave ainda não tiver uma.' },
+    {
+      comando: 'INCR chave',
+      complexidade: 'O(1)',
+      descricao: 'Soma 1 e devolve o novo valor. Se a chave não existe, parte de 0.',
+    },
+    {
+      comando: 'INCRBY chave n',
+      complexidade: 'O(1)',
+      descricao: 'Soma n (inteiro de 64 bits com sinal).',
+    },
+    {
+      comando: 'DECR / DECRBY chave n',
+      complexidade: 'O(1)',
+      descricao: 'Subtrai; pode ficar negativo.',
+    },
+    {
+      comando: 'MGET k1 k2 …',
+      complexidade: 'O(N)',
+      descricao: 'Lê vários valores numa só ida ao servidor.',
+    },
+    {
+      comando: 'EXPIRE chave s NX',
+      complexidade: 'O(1)',
+      descricao: 'Define expiração só se a chave ainda não tiver uma.',
+    },
     { comando: 'TTL chave', complexidade: 'O(1)', descricao: 'Quanto falta para a janela acabar.' },
   ];
 
@@ -87,7 +118,8 @@ export class ContadoresPage {
 
   protected alterar(nome: string, passo: number): void {
     this.erroContadores.set(null);
-    const chamada = passo >= 0 ? this.api.incrementar(nome, passo) : this.api.decrementar(nome, -passo);
+    const chamada =
+      passo >= 0 ? this.api.incrementar(nome, passo) : this.api.decrementar(nome, -passo);
     chamada.subscribe({
       next: (r) => this.substituir(r.dados),
       error: (e) => this.erroContadores.set(mensagemDeErro(e)),

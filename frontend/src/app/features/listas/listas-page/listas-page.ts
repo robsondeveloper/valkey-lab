@@ -57,12 +57,32 @@ export class ListasPage {
   protected readonly indiceProxima = computed(() => (this.fila()?.pendentes.length ?? 0) - 1);
 
   protected readonly comandos: ComandoDoc[] = [
-    { comando: 'LPUSH lista valor', complexidade: 'O(1)', descricao: 'Insere à esquerda (fim da fila neste lab).' },
-    { comando: 'RPUSH lista valor', complexidade: 'O(1)', descricao: 'Insere à direita: a tarefa urgente vira a próxima.' },
-    { comando: 'LMOVE origem destino RIGHT LEFT', complexidade: 'O(1)', descricao: 'Tira da direita de uma lista e põe na esquerda de outra, atomicamente.' },
-    { comando: 'LRANGE lista 0 -1', complexidade: 'O(S+N)', descricao: 'Lê um intervalo; índices negativos contam do fim.' },
+    {
+      comando: 'LPUSH lista valor',
+      complexidade: 'O(1)',
+      descricao: 'Insere à esquerda (fim da fila neste lab).',
+    },
+    {
+      comando: 'RPUSH lista valor',
+      complexidade: 'O(1)',
+      descricao: 'Insere à direita: a tarefa urgente vira a próxima.',
+    },
+    {
+      comando: 'LMOVE origem destino RIGHT LEFT',
+      complexidade: 'O(1)',
+      descricao: 'Tira da direita de uma lista e põe na esquerda de outra, atomicamente.',
+    },
+    {
+      comando: 'LRANGE lista 0 -1',
+      complexidade: 'O(S+N)',
+      descricao: 'Lê um intervalo; índices negativos contam do fim.',
+    },
     { comando: 'LLEN lista', complexidade: 'O(1)', descricao: 'Tamanho da lista.' },
-    { comando: 'LTRIM lista 0 9', complexidade: 'O(N)', descricao: 'Mantém só os 10 primeiros: uma lista com tamanho máximo.' },
+    {
+      comando: 'LTRIM lista 0 9',
+      complexidade: 'O(N)',
+      descricao: 'Mantém só os 10 primeiros: uma lista com tamanho máximo.',
+    },
   ];
 
   constructor() {

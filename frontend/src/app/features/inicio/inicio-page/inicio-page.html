@@ -10,26 +10,69 @@
   <div class="lab">
     <section class="painel" aria-labelledby="titulo-servidor">
       <div class="painel__topo">
-        <h2 class="painel__titulo" id="titulo-servidor">Servidor agora <span class="fraco mono">INFO</span></h2>
-        <button type="button" class="botao botao--mini" (click)="carregar()" [disabled]="carregando()">
+        <h2 class="painel__titulo" id="titulo-servidor">
+          Servidor agora <span class="fraco mono">INFO</span>
+        </h2>
+        <button
+          type="button"
+          class="botao botao--mini"
+          (click)="carregar()"
+          [disabled]="carregando()"
+        >
           {{ carregando() ? 'Lendo…' : 'Atualizar' }}
         </button>
       </div>
 
       @if (info(); as i) {
         <dl class="metricas">
-          <div><dt>Versão</dt><dd>{{ i.versao }}</dd></div>
-          <div><dt>Modo</dt><dd>{{ i.modo }}</dd></div>
-          <div><dt>Porta</dt><dd>{{ i.porta }}</dd></div>
-          <div><dt>No ar há</dt><dd>{{ formatarUptime(i.uptimeSegundos) }}</dd></div>
-          <div><dt>Clientes</dt><dd>{{ i.clientesConectados }}</dd></div>
-          <div><dt>Memória usada</dt><dd>{{ i.memoriaUsada }}</dd></div>
-          <div><dt>Memória máxima</dt><dd>{{ i.memoriaMaxima }}</dd></div>
-          <div><dt>Despejo</dt><dd>{{ i.politicaDespejo }}</dd></div>
-          <div><dt>Chaves (total)</dt><dd>{{ i.totalChaves | number }}</dd></div>
-          <div><dt>Chaves lab:*</dt><dd>{{ i.chavesLab | number }}</dd></div>
-          <div><dt>Comandos</dt><dd>{{ i.comandosProcessados | number }}</dd></div>
-          <div><dt>AOF</dt><dd>{{ i.persistenciaAof ? 'ligado' : 'desligado' }}</dd></div>
+          <div>
+            <dt>Versão</dt>
+            <dd>{{ i.versao }}</dd>
+          </div>
+          <div>
+            <dt>Modo</dt>
+            <dd>{{ i.modo }}</dd>
+          </div>
+          <div>
+            <dt>Porta</dt>
+            <dd>{{ i.porta }}</dd>
+          </div>
+          <div>
+            <dt>No ar há</dt>
+            <dd>{{ formatarUptime(i.uptimeSegundos) }}</dd>
+          </div>
+          <div>
+            <dt>Clientes</dt>
+            <dd>{{ i.clientesConectados }}</dd>
+          </div>
+          <div>
+            <dt>Memória usada</dt>
+            <dd>{{ i.memoriaUsada }}</dd>
+          </div>
+          <div>
+            <dt>Memória máxima</dt>
+            <dd>{{ i.memoriaMaxima }}</dd>
+          </div>
+          <div>
+            <dt>Despejo</dt>
+            <dd>{{ i.politicaDespejo }}</dd>
+          </div>
+          <div>
+            <dt>Chaves (total)</dt>
+            <dd>{{ i.totalChaves | number }}</dd>
+          </div>
+          <div>
+            <dt>Chaves lab:*</dt>
+            <dd>{{ i.chavesLab | number }}</dd>
+          </div>
+          <div>
+            <dt>Comandos</dt>
+            <dd>{{ i.comandosProcessados | number }}</dd>
+          </div>
+          <div>
+            <dt>AOF</dt>
+            <dd>{{ i.persistenciaAof ? 'ligado' : 'desligado' }}</dd>
+          </div>
         </dl>
       } @else if (!erro()) {
         <p class="vazio">Lendo INFO do servidor…</p>
@@ -40,18 +83,37 @@
       }
 
       <div class="acoes acoes--rodape">
-        <button type="button" class="botao botao--primario" (click)="popular()" [disabled]="ocupado()">
+        <button
+          type="button"
+          class="botao botao--primario"
+          (click)="popular()"
+          [disabled]="ocupado()"
+        >
           Popular dados de exemplo
         </button>
         @if (confirmandoLimpeza()) {
-          <button type="button" class="botao botao--perigo-cheio" (click)="limpar()" [disabled]="ocupado()">
+          <button
+            type="button"
+            class="botao botao--perigo-cheio"
+            (click)="limpar()"
+            [disabled]="ocupado()"
+          >
             Confirmar: apagar lab:*
           </button>
-          <button type="button" class="botao botao--fantasma" (click)="confirmandoLimpeza.set(false)">
+          <button
+            type="button"
+            class="botao botao--fantasma"
+            (click)="confirmandoLimpeza.set(false)"
+          >
             Cancelar
           </button>
         } @else {
-          <button type="button" class="botao botao--perigo" (click)="limpar()" [disabled]="ocupado()">
+          <button
+            type="button"
+            class="botao botao--perigo"
+            (click)="limpar()"
+            [disabled]="ocupado()"
+          >
             Limpar laboratório
           </button>
         }
@@ -66,7 +128,9 @@
     <section class="painel" aria-labelledby="titulo-roteiro">
       <div class="painel__topo">
         <h2 class="painel__titulo" id="titulo-roteiro">Roteiro sugerido</h2>
-        <span class="painel__nota">Cada página isola um tipo de dado. A ordem vai do mais simples ao mais completo.</span>
+        <span class="painel__nota"
+          >Cada página isola um tipo de dado. A ordem vai do mais simples ao mais completo.</span
+        >
       </div>
       <ol class="roteiro">
         @for (modulo of modulos; track modulo.rota) {
@@ -92,8 +156,8 @@
     <p>
       Um banco <strong>chave-valor em memória</strong>, de código aberto (licença BSD), mantido pela
       Linux Foundation. Nasceu em 2024 como fork do Redis 7.2.4, quando o Redis mudou de licença, e
-      continua falando o mesmo protocolo (RESP). Por isso o backend usa o cliente Redis do Quarkus sem
-      nenhuma adaptação.
+      continua falando o mesmo protocolo (RESP). Por isso o backend usa o cliente Redis do Quarkus
+      sem nenhuma adaptação.
     </p>
     <p>
       O valor de cada chave tem um <strong>tipo</strong>: string, hash, list, set, sorted set,
@@ -105,24 +169,26 @@
     <ul>
       <li>Os dados ficam na RAM; não há leitura de disco no caminho de uma consulta.</li>
       <li>
-        Os comandos são executados um de cada vez por uma única thread principal: sem locks, e
-        cada comando é atômico.
+        Os comandos são executados um de cada vez por uma única thread principal: sem locks, e cada
+        comando é atômico.
       </li>
-      <li>A rede é o custo dominante — por isso compare o tempo da chamada HTTP com o do comando.</li>
+      <li>
+        A rede é o custo dominante — por isso compare o tempo da chamada HTTP com o do comando.
+      </li>
     </ul>
 
     <h3>E se o servidor reiniciar?</h3>
     <p>
-      Memória é volátil, mas o Valkey pode persistir: <strong>RDB</strong> (fotografias periódicas) e
-      <strong>AOF</strong> (log de cada escrita). Este laboratório liga o AOF — veja o indicador ao
-      lado.
+      Memória é volátil, mas o Valkey pode persistir: <strong>RDB</strong> (fotografias periódicas)
+      e <strong>AOF</strong> (log de cada escrita). Este laboratório liga o AOF — veja o indicador
+      ao lado.
     </p>
 
     <h3>Como ler o terminal</h3>
     <p>
       Cada bloco é uma chamada à API (<code>GET /v1/...</code>), seguida das linhas
-      <code>valkey&gt;</code> com os comandos que o backend enviou. A barra colorida é a latência total
-      em escala logarítmica: verde é rápido, vermelho é lento.
+      <code>valkey&gt;</code> com os comandos que o backend enviou. A barra colorida é a latência
+      total em escala logarítmica: verde é rápido, vermelho é lento.
     </p>
 
     <h3>Na linha de comando</h3>

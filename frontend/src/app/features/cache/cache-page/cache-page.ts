@@ -76,11 +76,31 @@ export class CachePage {
   protected readonly faixaLatencia = faixaLatencia;
 
   protected readonly comandos: ComandoDoc[] = [
-    { comando: 'GET chave', complexidade: 'O(1)', descricao: 'Lê o valor; retorna nil se a chave não existe (cache miss).' },
-    { comando: 'SET chave valor EX s', complexidade: 'O(1)', descricao: 'Grava o valor e o tempo de vida em uma única operação atômica.' },
-    { comando: 'TTL chave', complexidade: 'O(1)', descricao: 'Segundos restantes; -1 = sem expiração, -2 = não existe.' },
-    { comando: 'DEL chave', complexidade: 'O(1)*', descricao: 'Invalida o cache na hora. *O(1) para strings.' },
-    { comando: 'SCAN 0 MATCH lab:cache:* ', complexidade: 'O(1)/chamada', descricao: 'Lista as chaves em cache sem bloquear o servidor.' },
+    {
+      comando: 'GET chave',
+      complexidade: 'O(1)',
+      descricao: 'Lê o valor; retorna nil se a chave não existe (cache miss).',
+    },
+    {
+      comando: 'SET chave valor EX s',
+      complexidade: 'O(1)',
+      descricao: 'Grava o valor e o tempo de vida em uma única operação atômica.',
+    },
+    {
+      comando: 'TTL chave',
+      complexidade: 'O(1)',
+      descricao: 'Segundos restantes; -1 = sem expiração, -2 = não existe.',
+    },
+    {
+      comando: 'DEL chave',
+      complexidade: 'O(1)*',
+      descricao: 'Invalida o cache na hora. *O(1) para strings.',
+    },
+    {
+      comando: 'SCAN 0 MATCH lab:cache:* ',
+      complexidade: 'O(1)/chamada',
+      descricao: 'Lista as chaves em cache sem bloquear o servidor.',
+    },
   ];
 
   constructor() {
@@ -111,7 +131,12 @@ export class CachePage {
         this.ultimo.set({ resultado: r.dados, duracaoMs: r.duracaoMs });
         this.historico.update((lista) =>
           [
-            { id: ++this.sequencia, cidade: cidade.nome, origem: r.dados.origem, duracaoMs: r.duracaoMs },
+            {
+              id: ++this.sequencia,
+              cidade: cidade.nome,
+              origem: r.dados.origem,
+              duracaoMs: r.duracaoMs,
+            },
             ...lista,
           ].slice(0, 8),
         );

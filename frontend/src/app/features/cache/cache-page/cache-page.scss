@@ -18,7 +18,9 @@
   border-radius: var(--raio);
   background: var(--superficie);
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
 
   &:hover:not(:disabled) {
     border-color: var(--cor-tipo);

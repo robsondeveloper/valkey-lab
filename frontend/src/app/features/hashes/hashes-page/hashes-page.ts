@@ -23,7 +23,9 @@ export class HashesPage {
   protected readonly selecao = signal({ usuario: 'ana' });
   protected readonly selecaoForm = form(this.selecao, (s) => {
     required(s.usuario, { message: 'Informe o usuário' });
-    pattern(s.usuario, /^[a-z0-9-]{1,30}$/, { message: 'Use só minúsculas, números e hífen (até 30)' });
+    pattern(s.usuario, /^[a-z0-9-]{1,30}$/, {
+      message: 'Use só minúsculas, números e hífen (até 30)',
+    });
   });
 
   protected readonly produtos = signal<Produto[]>([]);
@@ -50,12 +52,36 @@ export class HashesPage {
   protected readonly formatarTtl = formatarTtl;
 
   protected readonly comandos: ComandoDoc[] = [
-    { comando: 'HGETALL chave', complexidade: 'O(N)', descricao: 'Todos os campos e valores (N = número de campos).' },
-    { comando: 'HINCRBY chave campo n', complexidade: 'O(1)', descricao: 'Soma n ao campo atomicamente; cria o campo se faltar.' },
-    { comando: 'HDEL chave campo', complexidade: 'O(1)', descricao: 'Remove um campo. Sem campos, a chave deixa de existir.' },
-    { comando: 'HSET chave campo valor', complexidade: 'O(1)', descricao: 'Grava um ou mais campos (não usado aqui, mas é o básico).' },
-    { comando: 'EXPIRE chave 1800', complexidade: 'O(1)', descricao: 'Renova a validade do carrinho inteiro a cada alteração.' },
-    { comando: 'DEL chave', complexidade: 'O(N)', descricao: 'Apaga o carrinho com todos os campos.' },
+    {
+      comando: 'HGETALL chave',
+      complexidade: 'O(N)',
+      descricao: 'Todos os campos e valores (N = número de campos).',
+    },
+    {
+      comando: 'HINCRBY chave campo n',
+      complexidade: 'O(1)',
+      descricao: 'Soma n ao campo atomicamente; cria o campo se faltar.',
+    },
+    {
+      comando: 'HDEL chave campo',
+      complexidade: 'O(1)',
+      descricao: 'Remove um campo. Sem campos, a chave deixa de existir.',
+    },
+    {
+      comando: 'HSET chave campo valor',
+      complexidade: 'O(1)',
+      descricao: 'Grava um ou mais campos (não usado aqui, mas é o básico).',
+    },
+    {
+      comando: 'EXPIRE chave 1800',
+      complexidade: 'O(1)',
+      descricao: 'Renova a validade do carrinho inteiro a cada alteração.',
+    },
+    {
+      comando: 'DEL chave',
+      complexidade: 'O(N)',
+      descricao: 'Apaga o carrinho com todos os campos.',
+    },
   ];
 
   constructor() {

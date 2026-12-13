@@ -17,9 +17,7 @@ export const routes: Routes = [
     path: 'contadores',
     title: 'Contadores e rate limit · Valkey Lab',
     loadComponent: () =>
-      import('./features/contadores/contadores-page/contadores-page').then(
-        (m) => m.ContadoresPage,
-      ),
+      import('./features/contadores/contadores-page/contadores-page').then((m) => m.ContadoresPage),
   },
   {
     path: 'hashes',
@@ -61,9 +59,7 @@ export const routes: Routes = [
     path: 'explorador',
     title: 'Explorador e console · Valkey Lab',
     loadComponent: () =>
-      import('./features/explorador/explorador-page/explorador-page').then(
-        (m) => m.ExploradorPage,
-      ),
+      import('./features/explorador/explorador-page/explorador-page').then((m) => m.ExploradorPage),
   },
   { path: '**', redirectTo: '' },
 ];

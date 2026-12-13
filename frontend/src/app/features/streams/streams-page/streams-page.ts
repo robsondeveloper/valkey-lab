@@ -29,8 +29,16 @@ export class StreamsPage {
   private readonly api = inject(StreamsApi);
 
   protected readonly gruposDemo: GrupoDemo[] = [
-    { nome: 'faturamento', descricao: 'Emite a nota de cada pedido. Dois consumidores dividem o trabalho.', consumidores: ['fat-1', 'fat-2'] },
-    { nome: 'estoque', descricao: 'Baixa o estoque. Recebe os MESMOS eventos, de forma independente.', consumidores: ['est-1'] },
+    {
+      nome: 'faturamento',
+      descricao: 'Emite a nota de cada pedido. Dois consumidores dividem o trabalho.',
+      consumidores: ['fat-1', 'fat-2'],
+    },
+    {
+      nome: 'estoque',
+      descricao: 'Baixa o estoque. Recebe os MESMOS eventos, de forma independente.',
+      consumidores: ['est-1'],
+    },
   ];
 
   protected readonly pedido = signal({ cliente: 'ana', produto: 'teclado', valor: 199.9 });
@@ -51,19 +59,49 @@ export class StreamsPage {
   protected readonly erro = signal<string | null>(null);
   protected readonly confirmandoApagar = signal(false);
 
-  protected readonly gruposExistentes = computed(() => new Set(this.infoGrupos().map((g) => g.nome)));
+  protected readonly gruposExistentes = computed(
+    () => new Set(this.infoGrupos().map((g) => g.nome)),
+  );
 
   protected readonly formatarMoeda = formatarMoeda;
 
   protected readonly comandos: ComandoDoc[] = [
-    { comando: 'XADD chave * campo valor …', complexidade: 'O(1)', descricao: 'Acrescenta um evento; * pede ao servidor um ID novo (ms-sequência).' },
-    { comando: 'XREVRANGE chave + - COUNT n', complexidade: 'O(N)', descricao: 'Os n eventos mais recentes (N = devolvidos).' },
+    {
+      comando: 'XADD chave * campo valor …',
+      complexidade: 'O(1)',
+      descricao: 'Acrescenta um evento; * pede ao servidor um ID novo (ms-sequência).',
+    },
+    {
+      comando: 'XREVRANGE chave + - COUNT n',
+      complexidade: 'O(N)',
+      descricao: 'Os n eventos mais recentes (N = devolvidos).',
+    },
     { comando: 'XLEN chave', complexidade: 'O(1)', descricao: 'Quantidade de eventos no stream.' },
-    { comando: 'XGROUP CREATE chave g 0 MKSTREAM', complexidade: 'O(1)', descricao: 'Cria o grupo lendo desde o início (0) — ou só o que chegar ($).' },
-    { comando: 'XREADGROUP GROUP g c COUNT n STREAMS chave >', complexidade: 'O(M)', descricao: '> = eventos nunca entregues a este grupo. Ficam pendentes para c.' },
-    { comando: 'XACK chave g id …', complexidade: 'O(1)/id', descricao: 'Confirma o processamento e tira da lista de pendentes.' },
-    { comando: 'XPENDING chave g - + 50', complexidade: 'O(N)', descricao: 'Entregues e ainda não confirmados: quem pegou, há quanto tempo.' },
-    { comando: 'XINFO GROUPS chave', complexidade: 'O(1)', descricao: 'Grupos, consumidores, pendentes e atraso (lag).' },
+    {
+      comando: 'XGROUP CREATE chave g 0 MKSTREAM',
+      complexidade: 'O(1)',
+      descricao: 'Cria o grupo lendo desde o início (0) — ou só o que chegar ($).',
+    },
+    {
+      comando: 'XREADGROUP GROUP g c COUNT n STREAMS chave >',
+      complexidade: 'O(M)',
+      descricao: '> = eventos nunca entregues a este grupo. Ficam pendentes para c.',
+    },
+    {
+      comando: 'XACK chave g id …',
+      complexidade: 'O(1)/id',
+      descricao: 'Confirma o processamento e tira da lista de pendentes.',
+    },
+    {
+      comando: 'XPENDING chave g - + 50',
+      complexidade: 'O(N)',
+      descricao: 'Entregues e ainda não confirmados: quem pegou, há quanto tempo.',
+    },
+    {
+      comando: 'XINFO GROUPS chave',
+      complexidade: 'O(1)',
+      descricao: 'Grupos, consumidores, pendentes e atraso (lag).',
+    },
   ];
 
   constructor() {
@@ -115,7 +153,7 @@ export class StreamsPage {
   }
 
   protected produzirLote(): void {
-    const sortear = <T,>(lista: T[]) => lista[Math.floor(Math.random() * lista.length)];
+    const sortear = <T>(lista: T[]) => lista[Math.floor(Math.random() * lista.length)];
     const lote = Array.from({ length: 5 }, () => ({
       cliente: sortear(CLIENTES),
       produto: sortear(PRODUTOS),

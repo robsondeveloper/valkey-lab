@@ -1,8 +1,8 @@
 <app-pagina-cabecalho tipo="set" padrao="lab:curso:{curso}" titulo="Turmas com sets">
   <p>
     Um set é uma coleção <strong>sem ordem e sem repetição</strong>. Cada curso é um set de alunos.
-    Perguntar "fulano está na turma?" custa O(1), e o Valkey calcula interseções, uniões e diferenças
-    entre turmas no próprio servidor.
+    Perguntar "fulano está na turma?" custa O(1), e o Valkey calcula interseções, uniões e
+    diferenças entre turmas no próprio servidor.
   </p>
 </app-pagina-cabecalho>
 
@@ -22,7 +22,12 @@
       <form class="formulario inscricao" (submit)="inscrever($event)" novalidate>
         <label class="campo">
           <span>Curso</span>
-          <input type="text" list="cursos-existentes" [formField]="inscricaoForm.curso" [attr.aria-invalid]="inscricaoForm.curso().invalid()" />
+          <input
+            type="text"
+            list="cursos-existentes"
+            [formField]="inscricaoForm.curso"
+            [attr.aria-invalid]="inscricaoForm.curso().invalid()"
+          />
           <datalist id="cursos-existentes">
             @for (c of cursos(); track c.curso) {
               <option [value]="c.curso"></option>
@@ -31,7 +36,12 @@
         </label>
         <label class="campo">
           <span>Aluno</span>
-          <input type="text" placeholder="maria" [formField]="inscricaoForm.aluno" [attr.aria-invalid]="inscricaoForm.aluno().touched() && inscricaoForm.aluno().invalid()" />
+          <input
+            type="text"
+            placeholder="maria"
+            [formField]="inscricaoForm.aluno"
+            [attr.aria-invalid]="inscricaoForm.aluno().touched() && inscricaoForm.aluno().invalid()"
+          />
         </label>
         <button type="submit" class="botao botao--primario">SADD</button>
       </form>
@@ -47,13 +57,17 @@
         @if (retorno(); as r) {
           @if (r.alterado) {
             <p class="ok-msg">
-              <code>{{ r.acao }}</code> devolveu 1: {{ r.aluno }} {{ r.acao === 'SADD' ? 'entrou em' : 'saiu de' }}
-              {{ r.curso }} (agora {{ r.total }}).
+              <code>{{ r.acao }}</code> devolveu 1: {{ r.aluno }}
+              {{ r.acao === 'SADD' ? 'entrou em' : 'saiu de' }} {{ r.curso }} (agora {{ r.total }}).
             </p>
           } @else {
             <p class="aviso-msg">
               <code>{{ r.acao }}</code> devolveu 0:
-              {{ r.acao === 'SADD' ? r.aluno + ' já estava em ' + r.curso + '. Sets não guardam duplicatas.' : r.aluno + ' não estava em ' + r.curso + '.' }}
+              {{
+                r.acao === 'SADD'
+                  ? r.aluno + ' já estava em ' + r.curso + '. Sets não guardam duplicatas.'
+                  : r.aluno + ' não estava em ' + r.curso + '.'
+              }}
             </p>
           }
         }
@@ -66,7 +80,9 @@
     <section class="painel" aria-labelledby="titulo-cursos">
       <div class="painel__topo">
         <h2 class="painel__titulo" id="titulo-cursos">Cursos</h2>
-        <span class="painel__nota">Marque cursos para operar; a ordem da marcação define A, B, C…</span>
+        <span class="painel__nota"
+          >Marque cursos para operar; a ordem da marcação define A, B, C…</span
+        >
       </div>
       @if (cursos().length) {
         <div class="cursos">
@@ -82,7 +98,9 @@
                   <strong>{{ c.curso }}</strong>
                 </label>
                 @if (letra(c.curso)) {
-                  <span class="curso__letra" aria-label="Posição na operação">{{ letra(c.curso) }}</span>
+                  <span class="curso__letra" aria-label="Posição na operação">{{
+                    letra(c.curso)
+                  }}</span>
                 }
               </header>
               <p class="chave">{{ c.chave }} · SCARD {{ c.total }}</p>
@@ -90,7 +108,14 @@
                 @for (aluno of c.alunos; track aluno) {
                   <li>
                     {{ aluno }}
-                    <button type="button" class="botao-icone" (click)="desinscrever(c.curso, aluno)" [attr.aria-label]="'Remover ' + aluno + ' de ' + c.curso">×</button>
+                    <button
+                      type="button"
+                      class="botao-icone"
+                      (click)="desinscrever(c.curso, aluno)"
+                      [attr.aria-label]="'Remover ' + aluno + ' de ' + c.curso"
+                    >
+                      ×
+                    </button>
                   </li>
                 }
               </ul>
@@ -98,7 +123,9 @@
           }
         </div>
       } @else {
-        <p class="vazio">Nenhum curso. Inscreva um aluno acima ou use "Popular dados de exemplo" no Início.</p>
+        <p class="vazio">
+          Nenhum curso. Inscreva um aluno acima ou use "Popular dados de exemplo" no Início.
+        </p>
       }
     </section>
 
@@ -111,12 +138,22 @@
           <legend class="sr-only">Tipo de operação</legend>
           @for (o of opcoes; track o.tipo) {
             <label class="tipo" [class.tipo--ativo]="tipo() === o.tipo">
-              <input type="radio" name="tipo" [checked]="tipo() === o.tipo" (change)="escolherTipo(o.tipo)" />
+              <input
+                type="radio"
+                name="tipo"
+                [checked]="tipo() === o.tipo"
+                (change)="escolherTipo(o.tipo)"
+              />
               {{ o.rotulo }} <code>{{ o.comando }}</code>
             </label>
           }
         </fieldset>
-        <button type="button" class="botao botao--tipo" (click)="calcular()" [disabled]="selecionados().length < 2">
+        <button
+          type="button"
+          class="botao botao--tipo"
+          (click)="calcular()"
+          [disabled]="selecionados().length < 2"
+        >
           Calcular com {{ selecionados().length }} cursos
         </button>
       </div>
@@ -126,15 +163,31 @@
 
       @if (regioes(); as r) {
         <div class="venn" [attr.data-tipo-op]="tipo()">
-          <svg viewBox="0 0 400 210" role="img" [attr.aria-label]="'Diagrama de Venn entre ' + r.a + ' e ' + r.b">
+          <svg
+            viewBox="0 0 400 210"
+            role="img"
+            [attr.aria-label]="'Diagrama de Venn entre ' + r.a + ' e ' + r.b"
+          >
             <defs>
               <clipPath id="venn-clip-a"><circle cx="155" cy="105" r="95" /></clipPath>
-              <mask id="venn-sem-b"><rect width="400" height="210" fill="white" /><circle cx="245" cy="105" r="95" fill="black" /></mask>
-              <mask id="venn-sem-a"><rect width="400" height="210" fill="white" /><circle cx="155" cy="105" r="95" fill="black" /></mask>
+              <mask id="venn-sem-b">
+                <rect width="400" height="210" fill="white" />
+                <circle cx="245" cy="105" r="95" fill="black" />
+              </mask>
+              <mask id="venn-sem-a">
+                <rect width="400" height="210" fill="white" />
+                <circle cx="155" cy="105" r="95" fill="black" />
+              </mask>
             </defs>
             <circle class="regiao regiao--so-a" cx="155" cy="105" r="95" mask="url(#venn-sem-b)" />
             <circle class="regiao regiao--so-b" cx="245" cy="105" r="95" mask="url(#venn-sem-a)" />
-            <circle class="regiao regiao--ambos" cx="245" cy="105" r="95" clip-path="url(#venn-clip-a)" />
+            <circle
+              class="regiao regiao--ambos"
+              cx="245"
+              cy="105"
+              r="95"
+              clip-path="url(#venn-clip-a)"
+            />
             <circle class="contorno" cx="155" cy="105" r="95" />
             <circle class="contorno" cx="245" cy="105" r="95" />
             <text x="105" y="110" class="rotulo">A · {{ r.soA.length }}</text>
@@ -142,20 +195,33 @@
             <text x="295" y="110" class="rotulo" text-anchor="end">{{ r.soB.length }} · B</text>
           </svg>
           <dl class="venn__listas">
-            <div class="venn__so-a"><dt>Só em A ({{ r.a }})</dt><dd>{{ r.soA.join(', ') || '—' }}</dd></div>
-            <div class="venn__ambos"><dt>Em ambos</dt><dd>{{ r.ambos.join(', ') || '—' }}</dd></div>
-            <div class="venn__so-b"><dt>Só em B ({{ r.b }})</dt><dd>{{ r.soB.join(', ') || '—' }}</dd></div>
+            <div class="venn__so-a">
+              <dt>Só em A ({{ r.a }})</dt>
+              <dd>{{ r.soA.join(', ') || '—' }}</dd>
+            </div>
+            <div class="venn__ambos">
+              <dt>Em ambos</dt>
+              <dd>{{ r.ambos.join(', ') || '—' }}</dd>
+            </div>
+            <div class="venn__so-b">
+              <dt>Só em B ({{ r.b }})</dt>
+              <dd>{{ r.soB.join(', ') || '—' }}</dd>
+            </div>
           </dl>
         </div>
       } @else if (selecionados().length > 2) {
-        <p class="painel__nota">O diagrama aparece com exatamente 2 cursos; o cálculo funciona com quantos você quiser.</p>
+        <p class="painel__nota">
+          O diagrama aparece com exatamente 2 cursos; o cálculo funciona com quantos você quiser.
+        </p>
       }
 
       @if (operacao(); as op) {
         <div class="resultado" aria-live="polite">
           <p class="mono">
             <strong>{{ op.comando }}</strong>
-            @for (c of op.cursos; track c) { lab:curso:{{ c }} }
+            @for (c of op.cursos; track c) {
+              lab:curso:{{ c }}
+            }
           </p>
           @if (op.resultado.length) {
             <ul class="membros membros--resultado">
@@ -185,11 +251,14 @@
     <ul>
       <li><strong>Interseção</strong> (<code>SINTER</code>): alunos que fazem todos os cursos.</li>
       <li><strong>União</strong> (<code>SUNION</code>): todos os alunos, sem repetir.</li>
-      <li><strong>Diferença</strong> (<code>SDIFF</code>): os do primeiro curso que não estão nos outros.</li>
+      <li>
+        <strong>Diferença</strong> (<code>SDIFF</code>): os do primeiro curso que não estão nos
+        outros.
+      </li>
     </ul>
     <p>
-      As variantes <code>SINTERSTORE</code>, <code>SUNIONSTORE</code> e <code>SDIFFSTORE</code> gravam o
-      resultado em outra chave, e <code>SINTERCARD</code> só conta.
+      As variantes <code>SINTERSTORE</code>, <code>SUNIONSTORE</code> e
+      <code>SDIFFSTORE</code> gravam o resultado em outra chave, e <code>SINTERCARD</code> só conta.
     </p>
 
     <h3>Onde se usa</h3>

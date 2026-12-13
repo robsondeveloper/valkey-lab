@@ -1,4 +1,8 @@
-<app-pagina-cabecalho tipo="string" padrao="lab:contador:* · lab:ratelimit:*" titulo="Contadores e rate limit">
+<app-pagina-cabecalho
+  tipo="string"
+  padrao="lab:contador:* · lab:ratelimit:*"
+  titulo="Contadores e rate limit"
+>
   <p>
     Uma string que contém um número inteiro vira um contador atômico: <code>INCR</code> lê, soma e
     grava numa única operação. Mil clientes incrementando ao mesmo tempo nunca perdem uma contagem.
@@ -19,7 +23,9 @@
     <section class="painel" aria-labelledby="titulo-contadores">
       <div class="painel__topo">
         <h2 class="painel__titulo" id="titulo-contadores">Contadores</h2>
-        <button type="button" class="botao botao--mini" (click)="carregarContadores()">Atualizar</button>
+        <button type="button" class="botao botao--mini" (click)="carregarContadores()">
+          Atualizar
+        </button>
       </div>
 
       @if (contadores().length) {
@@ -30,22 +36,57 @@
               <span class="contador__valor" aria-live="polite">{{ c.valor }}</span>
               <span class="contador__nome">{{ c.nome }}</span>
               <div class="acoes">
-                <button type="button" class="botao botao--mini" (click)="alterar(c.nome, -1)" [attr.aria-label]="'Decrementar ' + c.nome">−1</button>
-                <button type="button" class="botao botao--mini botao--tipo" (click)="alterar(c.nome, 1)" [attr.aria-label]="'Incrementar ' + c.nome">+1</button>
-                <button type="button" class="botao botao--mini" (click)="alterar(c.nome, 10)" [attr.aria-label]="'Somar 10 a ' + c.nome">+10</button>
-                <button type="button" class="botao botao--mini botao--perigo" (click)="zerar(c.nome)" [attr.aria-label]="'Apagar ' + c.nome">DEL</button>
+                <button
+                  type="button"
+                  class="botao botao--mini"
+                  (click)="alterar(c.nome, -1)"
+                  [attr.aria-label]="'Decrementar ' + c.nome"
+                >
+                  −1
+                </button>
+                <button
+                  type="button"
+                  class="botao botao--mini botao--tipo"
+                  (click)="alterar(c.nome, 1)"
+                  [attr.aria-label]="'Incrementar ' + c.nome"
+                >
+                  +1
+                </button>
+                <button
+                  type="button"
+                  class="botao botao--mini"
+                  (click)="alterar(c.nome, 10)"
+                  [attr.aria-label]="'Somar 10 a ' + c.nome"
+                >
+                  +10
+                </button>
+                <button
+                  type="button"
+                  class="botao botao--mini botao--perigo"
+                  (click)="zerar(c.nome)"
+                  [attr.aria-label]="'Apagar ' + c.nome"
+                >
+                  DEL
+                </button>
               </div>
             </li>
           }
         </ul>
       } @else {
-        <p class="vazio">Nenhum contador ainda. Crie um abaixo ou use "Popular dados de exemplo" no Início.</p>
+        <p class="vazio">
+          Nenhum contador ainda. Crie um abaixo ou use "Popular dados de exemplo" no Início.
+        </p>
       }
 
       <form class="formulario novo" (submit)="criar($event)" novalidate>
         <label class="campo campo--largo">
           <span>Nome do contador</span>
-          <input type="text" placeholder="visitas" [formField]="novoForm.nome" [attr.aria-invalid]="novoForm.nome().touched() && novoForm.nome().invalid()" />
+          <input
+            type="text"
+            placeholder="visitas"
+            [formField]="novoForm.nome"
+            [attr.aria-invalid]="novoForm.nome().touched() && novoForm.nome().invalid()"
+          />
         </label>
         <label class="campo campo--curto">
           <span>Passo</span>
@@ -86,15 +127,28 @@
           <input type="number" [formField]="regraForm.janelaSegundos" />
         </label>
         <div class="acoes">
-          <button type="button" class="botao botao--primario" (click)="enviar(1)" [disabled]="enviando() || regraForm().invalid()">
+          <button
+            type="button"
+            class="botao botao--primario"
+            (click)="enviar(1)"
+            [disabled]="enviando() || regraForm().invalid()"
+          >
             Enviar 1 requisição
           </button>
-          <button type="button" class="botao" (click)="enviar(10)" [disabled]="enviando() || regraForm().invalid()">
+          <button
+            type="button"
+            class="botao"
+            (click)="enviar(10)"
+            [disabled]="enviando() || regraForm().invalid()"
+          >
             Rajada de 10
           </button>
         </div>
       </div>
-      @for (campo of [regraForm.usuario, regraForm.limite, regraForm.janelaSegundos]; track $index) {
+      @for (
+        campo of [regraForm.usuario, regraForm.limite, regraForm.janelaSegundos];
+        track $index
+      ) {
         @for (problema of campo().errors(); track problema.kind) {
           <p class="erro-campo">{{ problema.message }}</p>
         }
@@ -107,10 +161,22 @@
             <span>{{ u.dados.permitido ? 'permitida' : 'Too Many Requests' }}</span>
           </div>
           <dl class="metricas">
-            <div><dt>Contagem</dt><dd>{{ u.dados.contagem }} / {{ u.dados.limite }}</dd></div>
-            <div><dt>Restantes</dt><dd>{{ u.dados.restantes }}</dd></div>
-            <div><dt>Janela fecha em</dt><dd>{{ formatarTtl(ttlJanela() ?? -2) }}</dd></div>
-            <div><dt>Chave</dt><dd class="chave">{{ u.dados.chave }}</dd></div>
+            <div>
+              <dt>Contagem</dt>
+              <dd>{{ u.dados.contagem }} / {{ u.dados.limite }}</dd>
+            </div>
+            <div>
+              <dt>Restantes</dt>
+              <dd>{{ u.dados.restantes }}</dd>
+            </div>
+            <div>
+              <dt>Janela fecha em</dt>
+              <dd>{{ formatarTtl(ttlJanela() ?? -2) }}</dd>
+            </div>
+            <div>
+              <dt>Chave</dt>
+              <dd class="chave">{{ u.dados.chave }}</dd>
+            </div>
           </dl>
         </div>
       }
@@ -118,9 +184,16 @@
       @if (tentativas().length) {
         <div class="painel__topo fita-topo">
           <span class="painel__nota">
-            Últimas {{ tentativas().length }} requisições (mais recente à esquerda) · {{ bloqueios() }} bloqueadas
+            Últimas {{ tentativas().length }} requisições (mais recente à esquerda) ·
+            {{ bloqueios() }} bloqueadas
           </span>
-          <button type="button" class="botao botao--mini botao--fantasma" (click)="limparTentativas()">Limpar</button>
+          <button
+            type="button"
+            class="botao botao--mini botao--fantasma"
+            (click)="limparTentativas()"
+          >
+            Limpar
+          </button>
         </div>
         <ol class="fita">
           @for (t of tentativas(); track t.id) {
@@ -158,7 +231,9 @@
     <h3>Rate limit de janela fixa</h3>
     <ol>
       <li><code>INCR lab:ratelimit:ana</code> → contagem desta janela.</li>
-      <li><code>EXPIRE lab:ratelimit:ana 10 NX</code> → a primeira requisição abre a janela de 10 s.</li>
+      <li>
+        <code>EXPIRE lab:ratelimit:ana 10 NX</code> → a primeira requisição abre a janela de 10 s.
+      </li>
       <li>Se a contagem passou do limite, responde <strong>429</strong>.</li>
       <li>Quando a chave expira, a contagem recomeça do zero.</li>
     </ol>

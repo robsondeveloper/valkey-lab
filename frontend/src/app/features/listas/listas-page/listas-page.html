@@ -1,8 +1,12 @@
-<app-pagina-cabecalho tipo="list" padrao="lab:fila:pendentes · lab:fila:concluidas" titulo="Fila com listas">
+<app-pagina-cabecalho
+  tipo="list"
+  padrao="lab:fila:pendentes · lab:fila:concluidas"
+  titulo="Fila com listas"
+>
   <p>
     Uma lista é uma sequência ordenada de strings com duas pontas, <strong>LEFT</strong> e
-    <strong>RIGHT</strong>. Inserir ou remover nas pontas custa O(1), não importa o tamanho. Com isso,
-    uma lista vira fila, pilha ou log com tamanho máximo.
+    <strong>RIGHT</strong>. Inserir ou remover nas pontas custa O(1), não importa o tamanho. Com
+    isso, uma lista vira fila, pilha ou log com tamanho máximo.
   </p>
 </app-pagina-cabecalho>
 
@@ -20,14 +24,24 @@
     <section class="painel" aria-labelledby="titulo-enfileirar">
       <div class="painel__topo">
         <h2 class="painel__titulo" id="titulo-enfileirar">Nova tarefa</h2>
-        <button type="button" class="botao botao--mini" (click)="enfileirarExemplos()" [disabled]="ocupado()">
+        <button
+          type="button"
+          class="botao botao--mini"
+          (click)="enfileirarExemplos()"
+          [disabled]="ocupado()"
+        >
           Enfileirar 3 exemplos
         </button>
       </div>
       <form class="formulario" (submit)="enfileirar($event)" novalidate>
         <label class="campo campo--largo">
           <span>Descrição</span>
-          <input type="text" placeholder="Processar pagamento #42" [formField]="novaForm.descricao" [attr.aria-invalid]="novaForm.descricao().touched() && novaForm.descricao().invalid()" />
+          <input
+            type="text"
+            placeholder="Processar pagamento #42"
+            [formField]="novaForm.descricao"
+            [attr.aria-invalid]="novaForm.descricao().touched() && novaForm.descricao().invalid()"
+          />
         </label>
         <label class="campo-check">
           <input type="checkbox" [formField]="novaForm.urgente" />
@@ -47,13 +61,24 @@
     <section class="painel" aria-labelledby="titulo-fila">
       <div class="painel__topo">
         <h2 class="painel__titulo" id="titulo-fila">
-          lab:fila:pendentes <span class="fraco mono">LLEN = {{ fila()?.totalPendentes ?? 0 }}</span>
+          lab:fila:pendentes
+          <span class="fraco mono">LLEN = {{ fila()?.totalPendentes ?? 0 }}</span>
         </h2>
         <div class="acoes">
-          <button type="button" class="botao botao--tipo" (click)="processar()" [disabled]="workerLigado()">
+          <button
+            type="button"
+            class="botao botao--tipo"
+            (click)="processar()"
+            [disabled]="workerLigado()"
+          >
             Processar próxima (LMOVE)
           </button>
-          <button type="button" class="botao" (click)="alternarWorker()" [attr.aria-pressed]="workerLigado()">
+          <button
+            type="button"
+            class="botao"
+            (click)="alternarWorker()"
+            [attr.aria-pressed]="workerLigado()"
+          >
             {{ workerLigado() ? 'Parar worker' : 'Ligar worker (a cada 2 s)' }}
           </button>
         </div>
@@ -88,12 +113,16 @@
           <span>LMOVE sai · RPUSH entra</span>
         </div>
       </div>
-      <p class="painel__nota">Índices: positivo a partir da esquerda · negativo a partir da direita (-1 é a última).</p>
+      <p class="painel__nota">
+        Índices: positivo a partir da esquerda · negativo a partir da direita (-1 é a última).
+      </p>
 
       <div aria-live="polite">
         @if (processada(); as p) {
           @if (p.tarefa) {
-            <p class="ok-msg">Processada: <strong>{{ p.tarefa.descricao }}</strong> — movida para concluídas.</p>
+            <p class="ok-msg">
+              Processada: <strong>{{ p.tarefa.descricao }}</strong> — movida para concluídas.
+            </p>
           } @else {
             <p class="aviso-msg">A fila estava vazia: <code>LMOVE</code> devolveu nil.</p>
           }
@@ -109,7 +138,9 @@
         <h2 class="painel__titulo" id="titulo-concluidas">
           lab:fila:concluidas <span class="fraco mono">LTRIM 0 9</span>
         </h2>
-        <button type="button" class="botao botao--mini botao--perigo" (click)="esvaziar()">Esvaziar as duas listas</button>
+        <button type="button" class="botao botao--mini botao--perigo" (click)="esvaziar()">
+          Esvaziar as duas listas
+        </button>
       </div>
       @if (fila()?.concluidas?.length) {
         <ol class="concluidas">
@@ -140,9 +171,18 @@
 
     <h3>Fila, pilha e log</h3>
     <ul>
-      <li><strong>Fila (FIFO):</strong> entra por um lado, sai pelo outro — <code>LPUSH</code> + <code>RPOP</code>.</li>
-      <li><strong>Pilha (LIFO):</strong> entra e sai pelo mesmo lado — <code>LPUSH</code> + <code>LPOP</code>.</li>
-      <li><strong>Log limitado:</strong> <code>LPUSH</code> + <code>LTRIM 0 9</code> guarda só os 10 mais recentes.</li>
+      <li>
+        <strong>Fila (FIFO):</strong> entra por um lado, sai pelo outro — <code>LPUSH</code> +
+        <code>RPOP</code>.
+      </li>
+      <li>
+        <strong>Pilha (LIFO):</strong> entra e sai pelo mesmo lado — <code>LPUSH</code> +
+        <code>LPOP</code>.
+      </li>
+      <li>
+        <strong>Log limitado:</strong> <code>LPUSH</code> + <code>LTRIM 0 9</code> guarda só os 10
+        mais recentes.
+      </li>
     </ul>
 
     <h3>Por que LMOVE e não RPOP</h3>
@@ -156,7 +196,8 @@
     <h3>Workers sem polling</h3>
     <p>
       O worker deste lab pergunta a cada 2 s. Em produção use as versões bloqueantes,
-      <code>BLMOVE</code> ou <code>BRPOP</code>: o comando espera até chegar algo, sem gastar CPU nem rede.
+      <code>BLMOVE</code> ou <code>BRPOP</code>: o comando espera até chegar algo, sem gastar CPU
+      nem rede.
     </p>
 
     <app-tabela-comandos [comandos]="comandos" />

@@ -25,7 +25,9 @@ export interface ComandoDoc {
         <tbody>
           @for (item of comandos(); track item.comando) {
             <tr>
-              <td><code>{{ item.comando }}</code></td>
+              <td>
+                <code>{{ item.comando }}</code>
+              </td>
               <td class="custo">{{ item.complexidade }}</td>
               <td>{{ item.descricao }}</td>
             </tr>

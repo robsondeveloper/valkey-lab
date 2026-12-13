@@ -1,5 +1,13 @@
 import { DatePipe } from '@angular/common';
-import { Component, DestroyRef, ElementRef, afterRenderEffect, inject, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  afterRenderEffect,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { FormField, form, maxLength, pattern, required, submit } from '@angular/forms/signals';
 import { firstValueFrom } from 'rxjs';
 import { Canal, MensagemChat, Publicacao } from '../../../core/api/modelos';
@@ -33,7 +41,9 @@ export class PubsubPage {
   });
   protected readonly configForm = form(this.config, (c) => {
     required(c.canal, { message: 'Informe o canal' });
-    pattern(c.canal, /^[a-z0-9-]{1,30}$/, { message: 'Use só minúsculas, números e hífen (até 30)' });
+    pattern(c.canal, /^[a-z0-9-]{1,30}$/, {
+      message: 'Use só minúsculas, números e hífen (até 30)',
+    });
     required(c.autor, { message: 'Informe seu nome' });
     maxLength(c.autor, 30, { message: 'Até 30 caracteres' });
   });
@@ -52,11 +62,27 @@ export class PubsubPage {
   protected readonly erro = signal<string | null>(null);
 
   protected readonly comandos: ComandoDoc[] = [
-    { comando: 'PUBLISH canal mensagem', complexidade: 'O(N+M)', descricao: 'Entrega a quem estiver inscrito agora; devolve quantos receberam.' },
-    { comando: 'SUBSCRIBE canal', complexidade: 'O(N)', descricao: 'Passa a receber as mensagens do canal (N = canais assinados).' },
+    {
+      comando: 'PUBLISH canal mensagem',
+      complexidade: 'O(N+M)',
+      descricao: 'Entrega a quem estiver inscrito agora; devolve quantos receberam.',
+    },
+    {
+      comando: 'SUBSCRIBE canal',
+      complexidade: 'O(N)',
+      descricao: 'Passa a receber as mensagens do canal (N = canais assinados).',
+    },
     { comando: 'UNSUBSCRIBE canal', complexidade: 'O(N)', descricao: 'Deixa de receber.' },
-    { comando: 'PUBSUB CHANNELS padrão', complexidade: 'O(N)', descricao: 'Canais com pelo menos um inscrito.' },
-    { comando: 'PUBSUB NUMSUB canal', complexidade: 'O(N)', descricao: 'Quantos inscritos cada canal tem.' },
+    {
+      comando: 'PUBSUB CHANNELS padrão',
+      complexidade: 'O(N)',
+      descricao: 'Canais com pelo menos um inscrito.',
+    },
+    {
+      comando: 'PUBSUB NUMSUB canal',
+      complexidade: 'O(N)',
+      descricao: 'Quantos inscritos cada canal tem.',
+    },
   ];
 
   constructor() {
@@ -79,7 +105,9 @@ export class PubsubPage {
     this.assinatura = this.api.assinar(
       canal,
       (mensagem) =>
-        this.mensagens.update((lista) => [...lista, { ...mensagem, id: ++this.sequencia }].slice(-100)),
+        this.mensagens.update((lista) =>
+          [...lista, { ...mensagem, id: ++this.sequencia }].slice(-100),
+        ),
       (estado) => {
         this.estado.set(estado);
         if (estado === 'inscrito') this.carregarCanais();
@@ -122,7 +150,9 @@ export class PubsubPage {
     submit(this.envioForm, async () => {
       const { canal, autor } = this.config();
       try {
-        const r = await firstValueFrom(this.api.publicar(canal, autor.trim(), this.envio().texto.trim()));
+        const r = await firstValueFrom(
+          this.api.publicar(canal, autor.trim(), this.envio().texto.trim()),
+        );
         this.ultimaPublicacao.set(r.dados);
         this.envio.set({ texto: '' });
         this.envioForm().reset();

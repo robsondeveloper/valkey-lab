@@ -10,8 +10,9 @@
     Terminal
   </button>
   <span class="resumo">
-    {{ terminal.entradas().length }} {{ terminal.entradas().length === 1 ? 'chamada' : 'chamadas' }} ·
-    {{ terminal.totalComandos() }} {{ terminal.totalComandos() === 1 ? 'comando' : 'comandos' }} no Valkey
+    {{ terminal.entradas().length }}
+    {{ terminal.entradas().length === 1 ? 'chamada' : 'chamadas' }} · {{ terminal.totalComandos() }}
+    {{ terminal.totalComandos() === 1 ? 'comando' : 'comandos' }} no Valkey
   </span>
   <span class="legenda" aria-hidden="true">barra = latência total da chamada (escala log)</span>
   <button
@@ -29,7 +30,9 @@
     @for (e of terminal.entradas(); track e.id) {
       <div class="entrada">
         <div class="req">
-          <time class="hora" [attr.datetime]="e.hora.toISOString()">{{ e.hora | date: 'HH:mm:ss' }}</time>
+          <time class="hora" [attr.datetime]="e.hora.toISOString()">{{
+            e.hora | date: 'HH:mm:ss'
+          }}</time>
           @if (e.origem === 'sse') {
             <span class="metodo metodo--sse">SSE</span>
           } @else {
@@ -46,10 +49,14 @@
               [style.width.%]="larguraLatencia(e.duracaoMs)"
             ></span>
           </span>
-          <span class="dur" [attr.data-faixa]="faixaLatencia(e.duracaoMs)">{{ formatarDuracao(e.duracaoMs) }}</span>
+          <span class="dur" [attr.data-faixa]="faixaLatencia(e.duracaoMs)">{{
+            formatarDuracao(e.duracaoMs)
+          }}</span>
         </div>
         @for (comando of e.comandos; track $index) {
-          <div class="cmd"><span class="prompt" aria-hidden="true">valkey&gt;</span>{{ comando }}</div>
+          <div class="cmd">
+            <span class="prompt" aria-hidden="true">valkey&gt;</span>{{ comando }}
+          </div>
         }
         @if (e.erro) {
           <div class="cmd cmd--erro">(erro) {{ e.erro }}</div>

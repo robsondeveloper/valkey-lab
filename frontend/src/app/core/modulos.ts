@@ -1,13 +1,6 @@
 /** Tipo visual de um módulo — corresponde ao tipo de dado do Valkey que ele explora. */
 export type TipoModulo =
-  | 'string'
-  | 'hash'
-  | 'list'
-  | 'set'
-  | 'zset'
-  | 'stream'
-  | 'pubsub'
-  | 'sistema';
+  'string' | 'hash' | 'list' | 'set' | 'zset' | 'stream' | 'pubsub' | 'sistema';
 
 export interface ModuloLab {
   rota: string;

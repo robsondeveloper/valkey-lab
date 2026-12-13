@@ -11,7 +11,10 @@
     <div class="callout">
       <strong>Experimente</strong>
       <ol>
-        <li>Adicione produtos e veja <code>HINCRBY</code> no terminal — não há leitura antes da escrita.</li>
+        <li>
+          Adicione produtos e veja <code>HINCRBY</code> no terminal — não há leitura antes da
+          escrita.
+        </li>
         <li>Compare a visão crua do Valkey com a visão montada pela aplicação.</li>
         <li>Troque de usuário: cada um tem a sua chave.</li>
       </ol>
@@ -23,7 +26,11 @@
         <form class="formulario" (submit)="abrirCarrinho($event)" novalidate>
           <label class="campo">
             <span>Usuário</span>
-            <input type="text" [formField]="selecaoForm.usuario" [attr.aria-invalid]="selecaoForm.usuario().invalid()" />
+            <input
+              type="text"
+              [formField]="selecaoForm.usuario"
+              [attr.aria-invalid]="selecaoForm.usuario().invalid()"
+            />
           </label>
           <button type="submit" class="botao">Abrir carrinho</button>
         </form>
@@ -39,9 +46,25 @@
             <span class="catalogo__preco">{{ formatarMoeda(p.preco) }}</span>
             <code class="catalogo__id">{{ p.id }}</code>
             <span class="catalogo__qtd" aria-label="Quantidade no carrinho">
-              <button type="button" class="botao botao--mini" (click)="alterar(p.id, -1)" [disabled]="ocupado() || !quantidades().get(p.id)" [attr.aria-label]="'Tirar um ' + p.nome">−</button>
+              <button
+                type="button"
+                class="botao botao--mini"
+                (click)="alterar(p.id, -1)"
+                [disabled]="ocupado() || !quantidades().get(p.id)"
+                [attr.aria-label]="'Tirar um ' + p.nome"
+              >
+                −
+              </button>
               <span class="mono">{{ quantidades().get(p.id) ?? 0 }}</span>
-              <button type="button" class="botao botao--mini botao--tipo" (click)="alterar(p.id, 1)" [disabled]="ocupado()" [attr.aria-label]="'Adicionar um ' + p.nome">+</button>
+              <button
+                type="button"
+                class="botao botao--mini botao--tipo"
+                (click)="alterar(p.id, 1)"
+                [disabled]="ocupado()"
+                [attr.aria-label]="'Adicionar um ' + p.nome"
+              >
+                +
+              </button>
             </span>
           </li>
         } @empty {
@@ -57,36 +80,60 @@
       <div class="visoes">
         <section class="painel" aria-labelledby="titulo-cru">
           <div class="painel__topo">
-            <h2 class="painel__titulo" id="titulo-cru">No Valkey <span class="fraco mono">HGETALL</span></h2>
+            <h2 class="painel__titulo" id="titulo-cru">
+              No Valkey <span class="fraco mono">HGETALL</span>
+            </h2>
             <span class="badge" [class.badge--tipo]="ttl() > 0">TTL {{ formatarTtl(ttl()) }}</span>
           </div>
           <p class="chave">{{ c.chave }}</p>
           @if (c.itens.length) {
             <table class="tabela hash">
               <thead>
-                <tr><th scope="col">campo</th><th scope="col" class="num">valor</th><th scope="col"><span class="sr-only">Ações</span></th></tr>
+                <tr>
+                  <th scope="col">campo</th>
+                  <th scope="col" class="num">valor</th>
+                  <th scope="col"><span class="sr-only">Ações</span></th>
+                </tr>
               </thead>
               <tbody>
                 @for (item of c.itens; track item.produtoId) {
                   <tr>
-                    <td><code>{{ item.produtoId }}</code></td>
-                    <td class="num"><code>"{{ item.quantidade }}"</code></td>
+                    <td>
+                      <code>{{ item.produtoId }}</code>
+                    </td>
                     <td class="num">
-                      <button type="button" class="botao botao--mini botao--perigo" (click)="remover(item.produtoId)" [disabled]="ocupado()">HDEL</button>
+                      <code>"{{ item.quantidade }}"</code>
+                    </td>
+                    <td class="num">
+                      <button
+                        type="button"
+                        class="botao botao--mini botao--perigo"
+                        (click)="remover(item.produtoId)"
+                        [disabled]="ocupado()"
+                      >
+                        HDEL
+                      </button>
                     </td>
                   </tr>
                 }
               </tbody>
             </table>
           } @else {
-            <p class="vazio">(empty array) — a chave não existe. Um hash sem campos some do keyspace.</p>
+            <p class="vazio">
+              (empty array) — a chave não existe. Um hash sem campos some do keyspace.
+            </p>
           }
         </section>
 
         <section class="painel" aria-labelledby="titulo-app">
           <div class="painel__topo">
             <h2 class="painel__titulo" id="titulo-app">Na aplicação</h2>
-            <button type="button" class="botao botao--mini botao--perigo" (click)="esvaziar()" [disabled]="ocupado() || !c.itens.length">
+            <button
+              type="button"
+              class="botao botao--mini botao--perigo"
+              (click)="esvaziar()"
+              [disabled]="ocupado() || !c.itens.length"
+            >
               Esvaziar (DEL)
             </button>
           </div>
@@ -102,7 +149,9 @@
               <tbody>
                 @for (item of c.itens; track item.produtoId) {
                   <tr>
-                    <td>{{ item.nome }} <span class="fraco">· {{ formatarMoeda(item.preco) }}</span></td>
+                    <td>
+                      {{ item.nome }} <span class="fraco">· {{ formatarMoeda(item.preco) }}</span>
+                    </td>
                     <td class="num">{{ item.quantidade }}</td>
                     <td class="num">{{ formatarMoeda(item.subtotal) }}</td>
                   </tr>
@@ -143,8 +192,8 @@ HGETALL lab:carrinho:ana
 
     <h3>Por que HINCRBY e não HGET + HSET</h3>
     <p>
-      Dois cliques simultâneos em "+" com leitura e escrita separadas podem resultar em 1 item em vez
-      de 2. <code>HINCRBY</code> resolve no servidor, de forma atômica.
+      Dois cliques simultâneos em "+" com leitura e escrita separadas podem resultar em 1 item em
+      vez de 2. <code>HINCRBY</code> resolve no servidor, de forma atômica.
     </p>
 
     <h3>Onde se usa</h3>
@@ -158,9 +207,9 @@ HGETALL lab:carrinho:ana
 
     <div class="callout callout--cuidado">
       <strong>Cuidado</strong>
-      O <code>EXPIRE</code> vale para a chave inteira: o carrinho todo vence junto. (O Valkey 9 também
-      permite expirar campos individuais com <code>HEXPIRE</code>.) Em hashes com milhares de campos,
-      prefira <code>HSCAN</code> a <code>HGETALL</code>.
+      O <code>EXPIRE</code> vale para a chave inteira: o carrinho todo vence junto. (O Valkey 9
+      também permite expirar campos individuais com <code>HEXPIRE</code>.) Em hashes com milhares de
+      campos, prefira <code>HSCAN</code> a <code>HGETALL</code>.
     </div>
   </aside>
 </div>

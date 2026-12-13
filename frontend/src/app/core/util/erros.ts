@@ -20,9 +20,7 @@ export function mensagemDeErro(erro: unknown): string {
       return mensagem;
     }
     if (Array.isArray(violations) && violations.length > 0) {
-      return (violations as Violacao[])
-        .map((v) => v.message ?? 'valor inválido')
-        .join(' · ');
+      return (violations as Violacao[]).map((v) => v.message ?? 'valor inválido').join(' · ');
     }
   }
   if (erro.status === 502 || erro.status === 503 || erro.status === 504) {
